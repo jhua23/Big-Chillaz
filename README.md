@@ -188,7 +188,37 @@ Note_Instrument, Notes_Bucket- any notes or observations made about the microcos
 Bucket_location - This column shows where and which microcosm the data was taken from
 Bucket_Rep - This column indicates which replicate number the microcosm was during takedown.
 
-Note: We terminated the experiment on 5/15/25 (two destructive sampling events) because there are too few replicates in the low variability treatment where tadpoles survived. However, we continued collecting water quality and phytoplankton data until 5/21/25.[JH8
+Note: We terminated the experiment on 5/15/25 (two destructive sampling events) because there are too few replicates in the low variability treatment where tadpoles survived. However, we continued collecting water quality and phytoplankton data until 5/21/25.
+
+RawLoggerData Folder
+
+Temperature loggers were placed in pools at temperatures developed in the different temperature regimes described above. Below are the names of the files and which study they belong too. Additionally, in the Rscripts folder, the file Spring2026SaltFlush_Temperatures.R contains code where these raw logger data were cleaned put together.
+
+Lil Chillaz
+ChorusFrogHighVarabilityTemp_Pool_13Apr24.csv
+ChorusFrogLowVarabilityTemp_Pool_13Apr24.csv
+
+Big Chillaz OG
+PoolA_0SD.csv
+PoolB_2SD.csv
+PoolC_4SD.csv
+PoolD_6SD.csv
+PoolE_8SD.csv
+PoolF_10SD.csv
+
+Big Chillaz Remix
+Constant11C_C_24Apr26.csv 
+Pulse4C_A_24Apr26.csv
+Pulse4C_B_24Apr26.csv
+Pulse8C_A_24Apr26.csv
+Pulse8C_B_24Apr26.csv
+Pulse12C_A_24Apr26.csv
+Pulse12C_B_24Apr26.csv
+Pulse18C_A_24Apr26.csv
+Pulse18C_B_24Apr26.csv
+Pulse24C_A_24Apr26.csv
+Pulse24C_B_24Apr26.csv
+
 
 
 
