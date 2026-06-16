@@ -157,17 +157,17 @@ added.data <- data.frame('Date.Time' = time_seq,
 added.data <- rbind(added.data, added.data, added.data, added.data, added.data, added.data, added.data)
 added.data$trt <- rep(c('A4', 'A8', 'A12', 'B4', 'B8', 'B12', "C"), each = 1728)
 
-#Add in 24 hours to 18 and 24
-time_seq.24 <- seq(from = as.POSIXct('2026-04-23 13:09:00'), by = "5 mins", length.out = 288)
+#Add in 3 days  to 18 and 24
+time_seq.24 <- seq(from = as.POSIXct('2026-04-23 13:09:00'), by = "5 mins", length.out = 864)
 
 added.data.24 <- data.frame('Date.Time' = time_seq.24,
-                         'Temp' = rep(21.5, times = 288),
+                         'Temp' = rep(21.5, times = 864),
                          'Time' =  hms::as_hms(time_seq.24),
                          'Date' = as.Date(time_seq.24),
                          'Day' = day(time_seq.24))
 
 added.data.24 <- rbind(added.data.24, added.data.24, added.data.24, added.data.24)
-added.data.24$trt <- rep(c('A24', 'A18', 'B24', 'B18'), each = 288)
+added.data.24$trt <- rep(c('A24', 'A18', 'B24', 'B18'), each = 864)
 
 
 pulse.temps <- rbind(pulse.temps, added.data, added.data.24)
