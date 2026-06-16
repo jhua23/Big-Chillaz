@@ -27,12 +27,12 @@ PoolD <- fixhobo(PoolD)
 PoolE <- fixhobo(PoolE)
 PoolF <- fixhobo(PoolF)
 
-PoolA$trt <- 0 
-PoolB$trt <- 2 
-PoolC$trt <- 4 
-PoolD$trt <- 6 
-PoolE$trt <- 8 
-PoolF$trt <- 10 
+PoolA$trt <- 'A' 
+PoolB$trt <- 'B' 
+PoolC$trt <- 'C' 
+PoolD$trt <- 'D' 
+PoolE$trt <- 'E' 
+PoolF$trt <- 'F' 
 
 colnames(PoolA)[3] <- 'Temp'
 colnames(PoolB)[3] <- 'Temp'
@@ -53,7 +53,7 @@ ggplot() +
 flux.temps <- flux.temps[which(flux.temps$Date.Time > as.POSIXct('2026-03-31 12:30:00', tz = 'UTC')),]
 flux.temps <- flux.temps[which(flux.temps$Date.Time < as.POSIXct('2026-04-08 12:30:00', tz = 'UTC')),]
 
-time_seq <- seq(from = as.POSIXct('2026-04-08 12:20:00', tz = 'UTC'), by = "5 mins", length.out = 1152)
+time_seq <- seq(from = as.POSIXct('2026-04-08 12:30:00', tz = 'UTC'), by = "5 mins", length.out = 1152)
 
 added.data <- data.frame('Date.Time' = time_seq,
                          'Temp' = rep(21.5, times = 1152),
@@ -66,7 +66,7 @@ added.data$trt <- rep(c(0, 2, 4, 6, 8, 10), each = 1152)
 
 flux.temps <- rbind(flux.temps, added.data)
 flux.temps$pulse_time <- NA
-flux.temps$study <- 'flux'
+flux.temps$study <- 'OG'
 
 ggplot() +
   geom_line(data = flux.temps, aes(x = Date.Time, y = Temp, col = as.factor(trt))) +
@@ -80,13 +80,13 @@ avg.temps <- flux.temps %>%
 
 
 #Temperature Pulse Temp Logger Data
-A4 <- read.csv('Data/RawLoggerData/Pulse4C_A_24Apr26.csv')
+A5 <- read.csv('Data/RawLoggerData/Pulse4C_A_24Apr26.csv')
 A8 <- read.csv('Data/RawLoggerData/Pulse8C_A_24Apr26.csv')
 A12 <- read.csv('Data/RawLoggerData/Pulse12C_A_24Apr26.csv')
 A18 <- read.csv('Data/RawLoggerData/Pulse18C_A_24Apr26.csv')
 A24 <- read.csv('Data/RawLoggerData/Pulse24C_A_24Apr26.csv')
 
-B4 <- read.csv('Data/RawLoggerData/Pulse4C_B_24Apr26.csv')
+B5 <- read.csv('Data/RawLoggerData/Pulse4C_B_24Apr26.csv')
 B8 <- read.csv('Data/RawLoggerData/Pulse8C_B_24Apr26.csv')
 B12 <- read.csv('Data/RawLoggerData/Pulse12C_B_24Apr26.csv')
 B18 <- read.csv('Data/RawLoggerData/Pulse18C_B_24Apr26.csv')
@@ -95,13 +95,13 @@ B24 <- read.csv('Data/RawLoggerData/Pulse24C_B_24Apr26.csv')
 C <- read.csv('Data/RawLoggerData/Constant11C_C_24Apr26.csv')
 
 
-A4 <- fixhobo(A4)
+A5 <- fixhobo(A5)
 A8 <- fixhobo(A8)
 A12 <- fixhobo(A12)
 A18 <- fixhobo(A18)
 A24 <- fixhobo(A24)
 
-B4 <- fixhobo(B4)
+B5 <- fixhobo(B5)
 B8 <- fixhobo(B8)
 B12 <- fixhobo(B12)
 B18 <- fixhobo(B18)
@@ -110,27 +110,27 @@ B24 <- fixhobo(B24)
 C <- fixhobo(C)
 
 
-A4$trt <- 'A4'
+A5$trt <- 'A5'
 A8$trt <- 'A8'
 A12$trt <- 'A12'
 A18$trt <- 'A18'
 A24$trt <- 'A24'
 
-B4$trt <- 'B4'
+B5$trt <- 'B5'
 B8$trt <- 'B8'
 B12$trt <- 'B12'
 B18$trt <- 'B18'
 B24$trt <- 'B24'
 
-C$trt <- 'C'
+C$trt <- 'X12'
 
-colnames(A4)[3] <- 'Temp'
+colnames(A5)[3] <- 'Temp'
 colnames(A8)[3] <- 'Temp'
 colnames(A12)[3] <- 'Temp'
 colnames(A18)[3] <- 'Temp'
 colnames(A24)[3] <- 'Temp'
 
-colnames(B4)[3] <- 'Temp'
+colnames(B5)[3] <- 'Temp'
 colnames(B8)[3] <- 'Temp'
 colnames(B12)[3] <- 'Temp'
 colnames(B18)[3] <- 'Temp'
@@ -138,8 +138,8 @@ colnames(B24)[3] <- 'Temp'
 
 colnames(C)[3] <- 'Temp'
 
-pulse.temps <- rbind(A4[,c(3,9:13)], A8[,c(3,9:13)], A12[,c(3,9:13)], A18[,c(3,9:13)], A24[,c(3,9:13)],
-      B4[,c(3,9:13)], B8[,c(3,9:13)], B12[,c(3,9:13)], B18[,c(3,9:13)], B24[,c(3,9:13)],C[,c(3,9:13)])
+pulse.temps <- rbind(A5[,c(3,9:13)], A8[,c(3,9:13)], A12[,c(3,9:13)], A18[,c(3,9:13)], A24[,c(3,9:13)],
+      B5[,c(3,9:13)], B8[,c(3,9:13)], B12[,c(3,9:13)], B18[,c(3,9:13)], B24[,c(3,9:13)],C[,c(3,9:13)])
 
 
 pulse.temps <- pulse.temps[which(pulse.temps$Date.Time > as.POSIXct('2026-04-16 13:09:00')),]
@@ -174,7 +174,7 @@ pulse.temps <- rbind(pulse.temps, added.data, added.data.24)
 
 pulse.temps$pulse_time <- 'Late'
 pulse.temps[grep('A', pulse.temps$trt),'pulse_time'] <- 'Early'
-pulse.temps$study <- 'pulse'
+pulse.temps$study <- 'remix'
 
 ggplot() +
   geom_line(data = pulse.temps, aes(x = Date.Time, y = Temp, col = trt)) +
@@ -194,8 +194,8 @@ lv25 <- read.csv('Data/RawLoggerData/ChorusFrogLowVarabilityTemp_Pool_13Apr24.cs
 hv25 <- fixhobo(hv25)
 lv25 <- fixhobo(lv25)
 
-hv25$trt <- 'High Varibility' 
-lv25$trt <- 'Low Varibility'
+hv25$trt <- 'High' 
+lv25$trt <- 'Low'
 
 colnames(hv25)[3] <- 'Temp'
 colnames(lv25)[3] <- 'Temp'
@@ -214,7 +214,7 @@ added.data.hv <- data.frame('Date.Time' = time_seq.hv,
                          'Date' = as.Date(time_seq.hv),
                          'Day' = day(time_seq.hv))
 
-added.data.hv$trt <- rep(c('High Varibility'), each = 864)
+added.data.hv$trt <- rep(c('High'), each = 864)
 
 
 time_seq.lv <- seq(from = as.POSIXct('2025-04-11 15:03:00'), by = "5 mins", length.out = 1728)
@@ -225,7 +225,7 @@ added.data.lv <- data.frame('Date.Time' = time_seq.lv,
                             'Date' = as.Date(time_seq.lv),
                             'Day' = day(time_seq.lv))
 
-added.data.lv$trt <- rep(c('Low Varibility'), each = 1728)
+added.data.lv$trt <- rep(c('Low'), each = 1728)
 
 temps25 <- rbind(temps25, added.data.hv, added.data.lv)
 
@@ -245,4 +245,5 @@ avg.temps <- temps25 %>%
 
 
 temp.logger.data <- rbind(flux.temps, pulse.temps, temps25)
-#write.csv(temp.logger.data, 'Data/TemperatureLoggerData_1Jun26.csv')
+temp.logger.data <- temp.logger.data[,-c(5)]
+#write.csv(temp.logger.data, 'Data/ChillazOG_Remix_Microcosm_Temperature_logger.csv', row.names = FALSE)
