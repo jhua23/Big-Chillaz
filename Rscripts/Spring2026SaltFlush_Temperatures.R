@@ -62,7 +62,7 @@ added.data <- data.frame('Date.Time' = time_seq,
                          'Day' = day(time_seq))
 
 added.data <- rbind(added.data, added.data, added.data, added.data, added.data, added.data)
-added.data$trt <- rep(c(0, 2, 4, 6, 8, 10), each = 1152)
+added.data$trt <- rep(c('A', 'B', 'C', 'D', 'E', 'F'), each = 1152)
 
 flux.temps <- rbind(flux.temps, added.data)
 flux.temps$pulse_time <- NA
@@ -155,7 +155,7 @@ added.data <- data.frame('Date.Time' = time_seq,
                          'Day' = day(time_seq))
 
 added.data <- rbind(added.data, added.data, added.data, added.data, added.data, added.data, added.data)
-added.data$trt <- rep(c('A4', 'A8', 'A12', 'B4', 'B8', 'B12', "C"), each = 1728)
+added.data$trt <- rep(c('A5', 'A8', 'A12', 'B5', 'B8', 'B12', "X12"), each = 1728)
 
 #Add in 3 days  to 18 and 24
 time_seq.24 <- seq(from = as.POSIXct('2026-04-23 13:09:00'), by = "5 mins", length.out = 864)
@@ -246,4 +246,10 @@ avg.temps <- temps25 %>%
 
 temp.logger.data <- rbind(flux.temps, pulse.temps, temps25)
 temp.logger.data <- temp.logger.data[,-c(5)]
+
+ggplot() +
+  geom_line(data = temp.logger.data[temp.logger.data$study %in% c('microcosm'),], aes(x = Date.Time, y = Temp)) +
+  facet_wrap(~trt) + theme_classic()
+  
+  
 #write.csv(temp.logger.data, 'Data/ChillazOG_Remix_Microcosm_Temperature_logger.csv', row.names = FALSE)
