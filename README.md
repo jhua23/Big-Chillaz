@@ -1,10 +1,10 @@
 This describes the 6 datasets and # R scripts that make up three experiments (Big Chillaz OG, Big Chillaz Remix, and Lil Chillaz Microcosms). 
-1. Chillaz OG.Remix.Microcosm_Temperature logger
-2. Big Chillaz OG_TTD 
-3. Big Chillaz OG_Salt flush 
-4. Big Chillaz Remix_TTD
-5. Lil Chillaz Microcosms_Surv_Periphyton_destructive
-6. Lil Chillaz Microcosms_Water quality_Phyto
+1. ChillazOG_Remix_Microcosm_Temperature_logger
+2. BigChillazOG_TTD 
+3. BigChillazOG_SaltFlush 
+4. BigChillazRemix_TTD
+5. LilChillazMicrocosms_Surv_Periphyton_destructive
+6. LilChillazMicrocosms_Water quality_Phyto
 
 Experiment 1: Big Chillaz OG (Datasets #1, #2, and #3) 
 
@@ -20,9 +20,9 @@ B= 15.0 ± 4.7℃
 C= 15.0 ± 5.5℃
 D= 14.8 ± 5.9℃
 E= 14.4 ± 7.5℃
-F= 15.1 ± 7.5℃[JH1.1]
+F= 15.1 ± 7.5℃
 
-Data set #1– “Chillaz OG.Remix.Microcosm_Temperature logger” information:
+Data set #1– “ChillazOG_Remix.Microcosm_Temperature_logger” information:
 
 Temp - logger's temperature reading in Celsius
 Date.Time - logger created Date and time column that gives "month/day/year hour:minute"
@@ -34,14 +34,14 @@ study - this column indicates if the logger data is from the OG, Remix, or Micro
 
 Once chorus frogs reached the tadpole stage (Gosner 25), we split tadpoles from each of the six Phase 1 temperature treatments into: Phase 2- NaCl Time to Death (TTD) assay and Phase 3: Salt flush.  
 
-Phase 2: NaCl TTD assay (Dataset #2– “Big Chillaz OG_TTD”). 
+Phase 2: NaCl TTD assay (Dataset #2– “BigChillazOG_TTD”). 
 Goal: TTD assays is to evaluate relative tolerance of tadpoles reared in the different temperature regime treatments from Phase 1. 
 
 Methods: To do this, we exposed tadpoles (Stage 25) from all Phase 1 temperature regimes to a lethal dose of NaCl (5 g/L). We split tadpoles from each of the 10 Phase 1 temperature treatments into two Phase 2- NaCl Time to Death (TTD) assays: TTD assay pool set at 11℃ and TTD assay pool set at 20℃
 
 Response variables: Acute: Susceptibility to NaCl (time to death in 5g/L NaCl, mass) 
 
-Data set #2– “Big Chillaz OG_TTD” information:
+Data set #2– “BigChillazOG_TTD” information:
 Temp_Trt - this column shows varying temperature regimes the tadpoles experienced while developing. 
 TTD_Trt - This column shows if the tadpole was in a NaCl (5 g/L) or control treatment (water only) during the TTD assay.
 TTD_Temp_Trt - The TTD was conducted at two different temperatures 20C or 11C. This column indicates which temperature the tadpole was in during the TTD.  
@@ -57,7 +57,7 @@ Stage - this column shows stage tadpoles at 72 hrs for all control animals. We d
 
 Note: Four replicates out of the 151 should/cannot be used in analyses: (1) B-11C #8: we euthanized (at 20hrs) the animal prior to death by NaCl treatment because there was a plastic piece found in container. (2) B 20C- control #5; B-11C #7: We did not add a tadpole to these experimental units. (3) B-20C #3: We did not record time of death. 
 
-Phase 3: Salt flush (Dataset #3– “Big Chillaz OG_Salt flush”): 
+Phase 3: Salt flush (Dataset #3– “BigChillazOG_SaltFlush”): 
 Goal: To test for chronic effects (21 days) of embryonic exposure to different temperature regime treatments from Phase 1. 
 
 Methods: we divided tadpoles (stage 25) from all Phase 1 temperature regimes to three sublethal doses of NaCl (0, 0.5, and 1 g/L NaCl) for 21 days. 
@@ -65,7 +65,7 @@ Methods: we divided tadpoles (stage 25) from all Phase 1 temperature regimes to 
 Response variable: We measured feeding behavior and tracked time to death for 21 days. At 21 days, we terminated the experiment and measured tadpole mass, stage, and final survival.
 
 Data set #3– “Big Chillaz OG_Salt flush” information:
-Temp_Trt - this column shows varying temperature regimes the tadpoles experienced while developing. The original plan was A received constant 11C temperature and temperature standard deviation increased by 2sd all the way to pool F which was supposed to have an sd of 10. The final temperature means and sd and slightly different then expected and we can use pool temperature loggers to find the true means and sds.
+Temp_Trt - this column shows varying temperature regimes the tadpoles experienced while developing. The original plan was A received constant 11C temperature and temperature standard deviation increased by 2sd all the way to pool F which was supposed to have an sd of 10. The final temperature means and sd and slightly different than expected and we can use pool temperature loggers to find the true means and sds.
 Salt_Trt - the column shows how much chloride each individual was exposed to during the three week salt flush study. The trts are 0, 0.5, and 1 g/L.
 Ind - this is the replicate or tadpole individual number. This column ranges from 1-20 for each temperature and salt treatment combination.
 Date columns (13-Apr-26:4-May-26) - These columns show feed for every individual that day. A 0 represents the tadpole did not feed and a 1 represents the tadpole did feed. Tadpoles that died during the study had NA's placed in the feeding columns and the day and days after they were found dead. 
@@ -99,11 +99,11 @@ B12= 16.4 ± 4.7℃
 B18= 14.3 ± 2.5℃
 B24= 16.7 ± 5.0℃
 
-X12= 16.5 ± 4.6℃[JH2.1]
+X12= 16.5 ± 4.6℃
 
 Once chorus frogs reached the tadpole stage (Gosner 25), we split tadpoles from each of the 10 Phase 1 temperature treatments into two Phase 2- NaCl Time to Death (TTD) assays: TTD assay pool set at 11℃ and TTD assay pool set at 20℃
 
-Phase 2: NaCl TTD assay (Dataset #4– “Big Chillaz Remix_TTD”). 
+Phase 2: NaCl TTD assay (Dataset #4– “BigChillazRemix_TTD”). 
 
 Goal: The goal of this TTD assay is to evaluate relative tolerance of tadpoles reared in the different temperature regime treatments from Phase 1. 
 
@@ -111,7 +111,7 @@ Methods: To do this, we exposed tadpoles (Stage 25) from all Phase 1 temperature
 
 Response variables: Acute: Susceptibility to NaCl (time to death in 5g/L NaCl, mass).
 
-Data set #4– “Big Chillaz Remix_TTD” information:
+Data set #4– “BigChillazRemix_TTD” information:
 
 Temp_Trt - this column shows the temperature regime treatment that the tadpoles received during embryonic development. 
 TTD_Temp_Trt - The TTD was conducted at two different temperatures 20C or 11C. This column indicates which temperature the tadpole was in during the TTD.  
@@ -120,7 +120,7 @@ TTD_Trt - This column shows if the tadpole was in a NaCl or control treatment (w
 Replicate - This column shows the replicate # for each pool temperature x NaCl x TTD_Temp_trt combination. Controls only have 1 - 5.
 Temp_Mean_A - this column shows the average temperature treatment for the pools calculated from the pool temperature loggers for the duration of 8 days.
 Temp_Sd_A - this column shows the temperature standard deviation for the pools calculated from the pool temperature loggers for the duration of 8 days. 
-Temp_Mean_B - this column shows the average temperature treatment for the pools calculated BY JESS [JH3.1]from the pool temperature loggers for the duration of 8 days 
+Temp_Mean_B - this column shows the average temperature treatment for the pools calculated BY JESS from the pool temperature loggers for the duration of 8 days 
 Temp_Sd_B - this column shows the temperature standard deviation for the pools calculated BY JESS from the pool temperature loggers for the duration of 8 days 
 TTD_Hr - this column shows the hour that the tadpole was found dead
 Status - this column shows which tadpoles died and which made it to the end of the TTD. 1's represent a death and 0's represent the tadpole made it to the end. NA's represent that the tadpole was removed from the study.
@@ -133,16 +133,16 @@ Experiment 2: Lil Chillaz Remix (Datasets #1 and #5)-
 
 Goal: To understand whether embryonic exposure to different cold temperature variability treatments (high variability vs. low variability) influences tadpole survival and whether the effects of temperature treatments on tadpole survival had cascading ecological consequences on algal (periphyton and phytoplankton) communities. In this experiment, there are two phases.
 
-Phase 1: We generated two temperature regimes and raised chorus frogs from embryos to tadpole stage to these regimes. The goal of these temperature treatments was to hold average temperatures constant (16℃) but manipulate temperature variability experienced by embryos. The average ± SD for each of the treatments are as follows and were generated using temperature logger data from Dataset #1– “Chillaz OG.Remix.Microcosm_Temperature logger”
+Phase 1: We generated two temperature regimes and raised chorus frogs from embryos to tadpole stage to these regimes. The goal of these temperature treatments was to hold average temperatures constant (16℃) but manipulate temperature variability experienced by embryos. The average ± SD for each of the treatments are as follows and were generated using temperature logger data from Dataset #1– “ChillazOG_Remix_Microcosm_Temperature logger”
 
 High = 16.1 ± 7.2℃
-Low = 16.3 ± 5.4℃[JH4.1]
+Low = 16.3 ± 5.4℃
 
 Phase 2: Once chorus frogs reached the tadpole stage (Gosner 25), we divided tadpoles (stage 25) from all Phase 1 temperature regimes to microcosms with no NaCl or a sublethal doses of NaCl (0.607 g/L NaCl) for 30 days. All microcosms were set up the same way using lab protocols and include leaf litter, periphyton and phytoplankton communities seeded from natural ponds. 
 
 Response variables: We measured tadpole survival and periphyton abundance at two time points during the experiment using destructive sampling (mid point and end). We measured phytoplankton abundance and other water quality measurements using a YSI sonde at regular intervals throughout the experiment. At 30 days, we terminated the experiment and measured tadpole mass, stage, and final survival.
 
-Dataset #5– “Lil Chillaz Microcosms_Surv_Periphyton_destructive” information:
+Dataset #5– “LilChillaz_Microcosms_Surv_Periphyton_destructive” information:
 Bucket_id- This column is the bucket identifier. Each bucket has a unique bucket location and bucket rep value. Repeated values indicate that this bucket was measured multiple times.  
 Temp - This column shows if the microcosm had tadpoles that were in the high variability or low variability. Background indicates that no tadpoles were in this microcosm.
 NaCl - This column shows if the microcosm had salt (1g/L of NaCl) or no salt
@@ -154,21 +154,19 @@ temp - temperature (C) on the day/time of the microcosm takedown
 mmHg - pressure (mmHg) on the day/time of the microcosm takedown
 DO_percent - percentage of dissolved oxygen (%) on the day/time of the microcosm takedown. This column needs to be adjusted/recalculated if it is going to be used.
 DO_mg.l - dissolved oxygen (mg/L) on the day/time of the microcosm takedown.
-SPC - specific conductivity on the day/time of the microcosm takedown.
+SPC_ug.cm - specific conductivity on the day/time of the microcosm takedown.
 pH - pH on the day/time of the microcosm takedown.
-Chl - chlorophyll-a levels on the day/time of the microcosm takedown.
-PC [JH5.1]- phycocyanin levels on the day/time of the microcosm takedown.
+Chl_ug.l - chlorophyll-a levels on the day/time of the microcosm takedown.
 starting_density - starting tadpole numbers in the microcosms. All are 8 unless the microcosm does not contain any tadpoles
 ending_density - the number of tadpoles found alive at the microcosm takedown
 pre-filter_mass_g - the mass (g) of the filter before periphyton was filtered through
 post-filter_periphyton_mass_g  - the mass (g) of the filter after periphyton was filtered through
 notes, Notes_x and Notes_Bucket - any notes or observations made about the microcosm
 Bucket_location - This column shows where and which microcosm the data was taken from
-Bucket_Rep - This column indicates which replicate number the microcosm was during takedown.
 
-Note: We terminated the experiment at 5/15/25 (two destructive sampling events) because there are too few replicates in the low variability treatment where tadpoles survived. However, we report the survival data for dates beyond this. [JH6.1]
+Note: We terminated the experiment at 5/15/25 (two destructive sampling events) because there are too few replicates in the low variability treatment where tadpoles survived. However, we report the survival data for dates beyond this. 
 
-Dataset #6– “Lil Chillaz Microcosms_Water quality_Phyto” information:
+Dataset #6– “LilChillaz_Microcosms_Water_quality_Phyto” information:
 
 Bucket_id- This column is the bucket identifier. Each bucket has a unique bucket location and bucket rep value. Repeated values indicate that this bucket was measured multiple times.  
 Temp - This column shows if the microcosm had tadpoles that were in the high variability or low variability. Background indicates that no tadpoles were in this microcosm.
@@ -182,13 +180,11 @@ DO_mg.l - dissolved oxygen (mg/L) on the day/time of the microcosm takedown.
 SPC_ug.cm - specific conductivity on the day/time of the microcosm takedown.
 pH - pH on the day/time of the microcosm takedown.
 Chl_ug.l - chlorophyll-a levels on the day/time of the microcosm takedown.
-PC_ug.l [JH7.1]- phycocyanin levels on the day/time of the microcosm takedown.
-sample_time- 
-Note_Instrument, Notes_Bucket- any notes or observations made about the microcosm
+Note_Instrument - any notes or observations made about the microcosm
 Bucket_location - This column shows where and which microcosm the data was taken from
-Bucket_Rep - This column indicates which replicate number the microcosm was during takedown.
 
 Note: We terminated the experiment on 5/15/25 (two destructive sampling events) because there are too few replicates in the low variability treatment where tadpoles survived. However, we continued collecting water quality and phytoplankton data until 5/21/25.
+
 
 RawLoggerData Folder
 
@@ -218,7 +214,3 @@ Pulse18C_A_24Apr26.csv
 Pulse18C_B_24Apr26.csv
 Pulse24C_A_24Apr26.csv
 Pulse24C_B_24Apr26.csv
-
-
-
-
