@@ -5,12 +5,13 @@ source('src/functions/ratefunction.r')
 
 temp = read_csv('Data/ChillazOG_Remix_Microcosm_Temperature_logger.csv') |> 
   filter(study != 'microcosm') |> 
-  mutate(Temp_Temp_Trt = Temp_Trt)
+  rename(Temp_Trt = trt)
 table(temp$study)
+table(temp$trt)
 
 ggplot(temp) +
   geom_path(aes(x = Date.Time, y = Temp)) +
-  facet_wrap(~Temp_Temp_Trt)
+  facet_wrap(~Temp_Trt)
 
 # 
 #   mutate(Temp = if_else(Temp_Trt %in% c('A24', 'B24', 'A18', 'B18') & is.na(Temp) & 
@@ -38,8 +39,9 @@ temp_final <- temp |>
   mutate(sdtemp = sd(Temp), meantemp = mean(Temp)) |> 
   mutate(days_since_start = as.numeric(Date.Time - min(Date.Time),
                                        units = "days")) |>
-  mutate(Temp_Trt = factor(Temp_Trt, levels = c("A5", "A8", "A12", "A18", "A24",
-                                                  "B5", "B8", "B12", "B18", "B24", "A", "B", "C", "D", "E", "F"))) |> 
+  mutate(Temp_Trt = factor(Temp_Trt, levels = c("A5", "A8", "A12", "A18", "A24","X12",
+                                                  "B5", "B8", "B12", "B18", "B24", 
+                                                "A", "B", "C", "D", "E", "F"))) |> 
   # mutate(Temp_Trt_label = paste0(Temp_Trt,', ', round(sdtemp,1))) |> 
   mutate(
     Temp_Trt_label = factor(
