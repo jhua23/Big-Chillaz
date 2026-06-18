@@ -34,11 +34,12 @@ lc |>
 
 
 ggplot(lc) +
-  geom_smooth(aes(x = day_since_start, y = Chl_ug.l, col = Temp_variability_trt)) +
-  geom_point(aes(x = day_since_start, y = Chl_ug.l, col = Temp_variability_trt)) +
-  facet_wrap(~NaCl)
+  geom_smooth(aes(x = day_since_start, y = Chl_ug.l, col = NaCl, group = NaCl)) +
+  geom_point(aes(x = day_since_start, y = Chl_ug.l, col = NaCl)) +
+  facet_wrap(~Temp_variability_trt)
 
 ggplot(lc) +
   geom_smooth(aes(x = day_since_start, y = pH, col = Temp_variability_trt)) +
   geom_point(aes(x = day_since_start, y = pH, col = Temp_variability_trt)) +
   facet_wrap(~NaCl)
+
