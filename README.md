@@ -177,6 +177,8 @@ destructive_notes- any notes or observations made about the destructive sampling
 
 Note: We terminated the experiment on 5/15/25 (two destructive sampling events) because there are too few replicates in the low variability treatment where tadpoles survived. However, we continued collecting water quality and phytoplankton data until 5/21/25.[JH6.1]
 
+For the  day_since_start column- Tadpoles from low variability treatment and high variability treatments were added on different dates to ensure they entered microcosms at the same developmental stage. Tadpoles from high variability treatments were added on 5/14/25 and tadpoles from low variability treatments on 5/17/25. Therefore, the first sampling date for high variability tadpoles (2025-04-16) is 2 days since tadpole addition. However, because we sampled all microcosms on the same day, the first sampling date for the low variability treatments (2025-04-16) technically is “-1” days since low variability treatment tadpole addition. We report this as day 0 for simplicity.  
+
 
 RawLoggerData Folder
 
@@ -200,15 +202,15 @@ OG20C_TTD_16Apr26.csv (TTD)
 Big Chillaz Remix
 Constant11C_C_24Apr26.csv 
 Pulse5C_A_24Apr26.csv
-Pulse5C_B_24Apr26.csv
-Pulse8C_A_24Apr26.csv
-Pulse8C_B_24Apr26.csv
-Pulse12C_A_24Apr26.csv
-Pulse12C_B_24Apr26.csv
-Pulse18C_A_24Apr26.csv
-Pulse18C_B_24Apr26.csv
-Pulse24C_A_24Apr26.csv
-Pulse24C_B_24Apr26.csv
+Remix5C_B_24Apr26.csv
+Remix8C_A_24Apr26.csv
+Remix8C_B_24Apr26.csv
+Remix12C_A_24Apr26.csv
+Remix12C_B_24Apr26.csv
+Remix18C_A_24Apr26.csv
+Remix18C_B_24Apr26.csv
+Remix24C_A_24Apr26.csv
+Remix24C_B_24Apr26.csv
 
 RemixTTD_11C_4May26.csv (TTD)
 RemixTTD_20C_4May26.csv (TTD)
