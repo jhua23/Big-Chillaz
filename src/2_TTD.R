@@ -2,24 +2,9 @@ library(tidyverse)
 library(MetBrewer)
 library(patchwork)
 
-# TempPulse_TTD.csv (numbers represent the pulse temp and A/B numbers represent the early vs late pulse temp)
-# 5 = A4 and B4 (depending on early or late -- seen in exposure column)
-# 8 = A8 and B8
-# 12 = A12 and B12
-# 18 = A18 and B18
-# 24 = A24 and B24
-# 
-# Temp_Var_TTD.csv (letters refer to pools and numbers refer to the intended temperature standard deviation)
-# A = 0
-# B = 2
-# C = 4
-# D = 6
-# E = 8
-# F = 10
-
-ttd.OG = read_csv('data/BigChillazOG_TTD.csv') 
-
-ttd.remix = read_csv('data/BigChillazRemix_TTD.csv') 
+# Load data
+ttd.OG = read_csv('data/BigChillazOG_TTD.csv') |> mutate(study = 'OG')
+ttd.remix = read_csv('data/BigChillazRemix_TTD.csv')  |> mutate(study = 'Remix')
 
 ttd.clean = ttd.OG |> bind_rows(ttd.remix) |> 
   left_join(trt_rate) |> 
@@ -48,15 +33,15 @@ ggplot(ttd.clean |> filter(TTD_Trt == 'NaCl')) +
   scale_fill_met_c('Homer1', direction = -1) +
   geom_boxplot(aes(x = sdtemp, y = TTD_Hr, group = meantemp, color = meantemp), 
                outlier.colour = 'white') +
-  geom_jitter(aes(x = sdtemp, y = TTD_Hr, color = meantemp), width = 0.1, 
+  geom_jitter(aes(x = sdtemp, y = TTD_Hr, color = meantemp, shape = study), width = 0.1, 
               size = 0.8) +
-  facet_wrap(~TTD_Temp_Trt,
+  facet_wrap(~TTD_Temp_Trt, nrow = 1,
              labeller = label_bquote(Temp == .(TTD_Temp_Trt) * degree * C)) +
   scale_colour_gradientn(colours = c("#fcbba1", "#fc9272", "#fb6a4a", "#de2d26", "#a50f15","#421401")) +
   ylab('TTD (hours)') + xlab('SD Temperature (°C)') +
-  theme_bw(base_size = 9) +
-  theme(strip.background = element_blank(),
-        strip.text = element_text(color = "black", face = "plain"))
+  theme_bw(base_size = 9) 
+  # theme(strip.background = element_blank(),
+  #       strip.text = element_text(color = "black", face = "plain"))
 
 ggsave('figures/Fig2_TTDvsSD.png', width = 6.5, height = 2.5, dpi = 500)
 
@@ -65,11 +50,6 @@ ggsave('figures/Fig2_TTDvsSD.png', width = 6.5, height = 2.5, dpi = 500)
 ttd.clean |> filter(TTD_Trt == 'NaCl') |> 
   ggplot() + 
   geom_boxplot(aes(x = as.factor(TTD_Temp_Trt), y = TTD_Hr))
-
-ttd.clean |> filter(TTD_Trt != 'NaCl') |> 
-  ggplot() + 
-  geom_boxplot(aes(x = as.factor(TTD_Temp_Trt), y = TTD_Hr))
-
 
 ttd.clean |> filter(TTD_Trt == 'NaCl') |> 
   ggplot() + 

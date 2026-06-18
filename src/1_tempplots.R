@@ -1,39 +1,44 @@
+# Load packages
 library(tidyverse)
 library(patchwork)
+library(lemon)
 
 source('src/functions/ratefunction.r')
-
+# Load temperature data for microcosms 
 temp = read_csv('Data/ChillazOG_Remix_Microcosm_Temperature_logger.csv') |> 
   filter(study != 'microcosm') |> 
   rename(Temp_Trt = trt)
-table(temp$study)
-table(temp$trt)
+
+# When do they all end? 
+temp |> group_by(Temp_Trt) |> 
+  arrange(desc(Date.Time)) |> 
+  slice(1) |> 
+  arrange(Date)
 
 ggplot(temp) +
   geom_path(aes(x = Date.Time, y = Temp)) +
   facet_wrap(~Temp_Trt)
 
-# 
-#   mutate(Temp = if_else(Temp_Trt %in% c('A24', 'B24', 'A18', 'B18') & is.na(Temp) & 
-#                           Date.Time <= as.POSIXct('2026-04-25 12:00'), 21.5, Temp)) 
-# target_Temp_Trts <- c("A24", "B24", "A18", "B18")
-# end_time <- as.POSIXct("2026-04-25 12:00")
-# 
-# df_extend <- temp %>%
-#   filter(Temp_Trt %in% target_Temp_Trts) %>%
-#   group_by(Temp_Trt) %>%
-#   complete(
-#     Date.Time = seq(min(Date.Time),
-#                     end_time,
-#                     by = "5 min")
-#   ) %>%
-#   fill(Temp_Trt, pulse_time, study, .direction = "down") %>%
-#   mutate(Temp = if_else(is.na(Temp), 21.5, Temp)) |> 
-#   ungroup()
+# Temperature data from pools
+pools = read_csv('Data/ChillazOG_Remix_TTD_Temperature_logger.csv') |> 
+  group_by(study, trt_temp, trt) |> 
+  mutate(days_since_start = as.numeric(Date.Time - min(Date.Time),
+                                       units = "days")) 
+pools.mean = pools |> group_by(study, trt_temp, trt) |> 
+  summarise(meantemp = mean(Temp), sdtemp = sd(Temp)); pools.mean
+ 
+table(pools$study)
+table(pools$trt_temp)
 
-# df_other <- temp %>%
-#   filter(!Temp_Trt %in% target_Temp_Trts)
+pools.og = pools |> filter(study == 'OG')
+pools.remix = pools |> filter(study == 'Remix')
 
+ggplot(pools.og) +
+  geom_path(aes(x = days_since_start, y = Temp, col = trt, group = trt)) +
+  geom_path(data = pools.remix, aes(x = days_since_start, y = Temp, 
+                                    col = trt, group = trt))
+
+# Calculate mean and sd of microcosm temperatures 
 temp_final <- temp |> 
   group_by(Temp_Trt) |> 
   mutate(sdtemp = sd(Temp), meantemp = mean(Temp)) |> 
@@ -90,15 +95,24 @@ p2 = ggplot(temp_final |> filter(study == 'remix')) +
   scale_x_continuous(breaks = c(0,5,10)) +
   facet_wrap(~Temp_Trt_label, nrow = 2) +
   ylab('Temperature °C)') +
+  xlab('Days in Microcosm') +
   theme_bw(base_size = 9) +
-  theme(axis.title.x = element_blank())
+  theme(#axis.title.x = element_blank(),
+        legend.title = element_text(size = 8),
+        legend.key.height = unit(0.4,'cm'))
+
+# lemon::gtable_show_names(ggplotGrob(p2))
+p3 = lemon::reposition_legend(
+  p2, position = "center",
+  panel = "panel-6-2")  # usually the empty last facet
+
 
 layout <- "
 AA
-BC
+BB
 "
-p1 + p2 + plot_spacer() +
-  plot_layout(design = layout, widths = c(20,0.5), heights = c(1,2))
+p1 + p3 +
+  plot_layout(design = layout, heights = c(0.7,2))
 
 ggsave('figures/Fig1_tempprofiles.png', width = 6.5, height = 4, dpi = 500)
 
@@ -107,3 +121,4 @@ temp.10 = temp_final |> group_by(Temp_Trt) |>
   mutate(usetemp = if_else(Temp > 10, Temp, 0)) |> 
   summarise(totalTemp10 = sum(usetemp), sdtemp = sd(Temp), meantemp = mean(Temp)) |> 
   arrange(totalTemp10)
+
