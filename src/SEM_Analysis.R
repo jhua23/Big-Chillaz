@@ -14,7 +14,7 @@ library(lavaan)
 # 2. Load Datasets ----
 # Verify paths relative to the project root
 file_microcosm <- 'Data/LilChillaz_Microcosms_Water_quality_Phyto_Periphyton_Tadpole.csv'
-file_mass <- 'Data/lilchillaz_mass.csv'
+file_mass <- 'Data/lilchillaz_mass_NEEDS_VERIFICATION.csv'
 
 df_micro <- read_csv(file_microcosm) 
 df_mass <- read_csv(file_mass)
@@ -137,8 +137,7 @@ cat(
   "   - Path periphyton_mass_mg -> Chl_ug.l (d1): p = 0.516 (Not Significant).\n",
   "   - There is no significant evidence in this dataset that periphyton grazing\n",
   "     releases phytoplankton (Chl) growth. Instead, Chl-a is strongly predicted\n",
-  "     directly by NaCl treatment (p < 0.001) and day_since_start (p < 0.001).\n",
-  "======================================================================\n"
+  "     directly by NaCl treatment (p < 0.001) and day_since_start (p < 0.001).\n"
 )
 
 
