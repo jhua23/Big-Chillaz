@@ -4,6 +4,8 @@ library(patchwork)
 library(lemon)
 
 source('src/functions/ratefunction.r')
+source('src/0_lilTemps.R')
+
 # Load temperature data for microcosms 
 temp = read_csv('Data/ChillazOG_Remix_Microcosm_Temperature_logger.csv') |> 
   filter(study != 'microcosm') |> 
