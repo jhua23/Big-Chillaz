@@ -1,9 +1,9 @@
 # This code brings together three temperature plots 
 library(cowplot)
 
-source('src/0_MetData.r') # get p.met
+source('src/1_MetData.r') # get p.met
 source('src/functions/ratefunction.r') # get p.rate
-source('src/0_tempplots.R') # get p.tiles 
+source('src/1_tempplots.R') # get p.tiles 
 
 left <- plot_grid(p.rate, p.met, ncol = 1, labels = c("(a)", "(b)"), label_size = 8)
 

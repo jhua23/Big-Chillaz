@@ -5,7 +5,7 @@ library(lemon)
 library(khroma)
 
 source('src/functions/ratefunction.r')
-source('src/0_lilTemps.R')
+source('src/1_lilTemps.R')
 
 # Load temperature data for microcosms 
 temp = read_csv('Data/ChillazOG_Remix_Microcosm_Temperature_logger.csv') |> 

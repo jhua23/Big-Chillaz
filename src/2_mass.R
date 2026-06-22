@@ -32,19 +32,44 @@ mass.join.labels = ttd.clean |>
             sdtemp = max(sdtemp, na.rm = T), 
             meantemp = max(meantemp, na.rm = T))
 
-ggplot(ttd.clean |> filter(TTD_Trt == 'NaCl')) +
+# Linear model
+lm_df <- ttd.clean |> filter(TTD_Trt == 'NaCl') |> 
+  group_by(TTD_Temp_Trt, sdtemp) %>%
+  summarise(Mass_mg = median(Mass_mg, na.rm = T)) |> 
+  do(tidy(lm(Mass_mg ~ sdtemp, data = .))) %>%
+  ungroup()
+
+sig_df <- lm_df %>%
+  filter(term == "sdtemp") %>%
+  filter(p.value < 0.05)
+
+# Linear model with multiple regression include mean temp
+lm_df_multiple <- ttd.clean |> filter(TTD_Trt == 'NaCl') |> 
+  # group_by(TTD_Temp_Trt) |> 
+  group_by(TTD_Temp_Trt, sdtemp, meantemp) %>%
+  summarise(Mass_mg = median(Mass_mg, na.rm = T)) |> ungroup() |> 
+  group_by(TTD_Temp_Trt) |> 
+  do(tidy(lm(Mass_mg ~ sdtemp + meantemp, data = .))) %>%
+  ungroup()
+
+sig_df <- lm_df_multiple %>%
+  filter(term == "sdtemp") %>%
+  filter(p.value < 0.05)
+
+
+p.mass = ggplot(ttd.clean |> filter(TTD_Trt == 'NaCl')) +
   # Points
   geom_point(aes(x = sdtemp, y = Mass_mg, fill = meantemp), shape = 21, stroke = 0.2) +
-  geom_text(data = mass.join.labels, 
-            aes(x = sdtemp, y = Mass_mg+1, label = Temp_Trt, color = meantemp), size = 2) +
+  # geom_text(data = mass.join.labels, 
+  #           aes(x = sdtemp, y = Mass_mg+1, label = Temp_Trt, color = meantemp), size = 2) +
   scale_fill_gradientn(colours = c("#fcbba1", "#fc9272", "#fb6a4a", "#de2d26", "#a50f15","#421401"), 
                        name = 'Mean Temp') +
   scale_color_gradientn(colours = c("#fcbba1", "#fc9272", "#fb6a4a", "#de2d26", "#a50f15","#421401"), 
                         name = 'Mean Temp') +
-  ylab('SD Temperature (°C)') + ylab('Mass (mg)') +
-  facet_wrap(~TTD_Temp_Trt, ncol = 1,
+  xlab('SD Temperature (°C)') + ylab('Mass (mg)') +
+  facet_wrap(~TTD_Temp_Trt, ncol = 2,
              labeller = label_bquote(Temp == .(TTD_Temp_Trt) * degree * C)) +
-  theme_bw(base_size = 9)
+  theme_bw(base_size = 9); p.mass
 
-ggsave('figures/Fig3_mass_SD.png', width = 6.5, height = 4, dpi = 500)
+ggsave(plot = p.mass, 'figures/FigX_mass_SD.png', width = 6.5, height = 4, dpi = 500)
 

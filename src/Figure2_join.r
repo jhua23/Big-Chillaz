@@ -1,18 +1,18 @@
 # This code brings together three temperature plots 
 library(cowplot)
 
-source('src/0_MetData.r') # get p.met
-source('src/functions/ratefunction.r') # get p.rate
-source('src/0_tempplots.R') # get p.tiles 
-
-left <- plot_grid(p.rate, p.met, ncol = 1, labels = c("(a)", "(b)"), label_size = 8)
+source('src/2_TTD.R') # get p.ttd
+source('src/2_survival.R') # get p.hazard
+source('src/2_tempplots.R') # get p.tiles 
 
 plot_grid(
-  left,
-  p.tiles,
-  ncol = 2,
-  labels = c("", "(c)"),
-  label_size = 8
+  p.ttd + theme(axis.title.x = element_blank(), legend.position = 'none'),
+  p.hazard + theme(axis.title.x = element_blank(), legend.key.width = unit(0.3,'cm')),
+  p.mass + theme(legend.position = 'none'),
+  ncol = 1,
+  labels = c("(a)","(b)", "(c)"),
+  label_size = 8,
+  align = 'v'
 )
 
-# ggsave('figures/Fig2_.png', width = 6.5, height = 5, dpi = 500)
+ggsave('figures/Fig2_ttd.png', width = 6.5, height = 5, dpi = 500)

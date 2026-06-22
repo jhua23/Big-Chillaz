@@ -2,6 +2,7 @@
 ################# Survival #####################
 library(survival)
 library(survminer)
+library(broom)
 
 # dat <- ttd.clean |>
 #   filter(TTD_Trt == "NaCl")
@@ -69,24 +70,30 @@ coef_df <- tibble(Temp_Trt = names(coef(pulse.mod.20)),
                   coef_11 = exp(coef(pulse.mod.11))) |> 
   mutate(Temp_Trt = sub("as.factor\\(Temp_Trt\\)", "", Temp_Trt))
 
-coef_df = trt_rate |> left_join(coef_df)
+coef_long = trt_rate |> left_join(coef_df) |> 
+  pivot_longer(cols = coef_20:coef_11) |> 
+  mutate(TTD_Temp_Trt = readr::parse_number(name))
 
-p1 = ggplot(coef_df) +
-  geom_point(aes(x = sdtemp, y = coef_20, fill = meantemp), shape = 21, stroke = 0.2) +
+# Linear model
+lm_df <- coef_long %>%
+  group_by(TTD_Temp_Trt) %>%
+  do(tidy(lm(value ~ sdtemp, data = .))) %>%
+  ungroup()
+sig_df <- lm_df %>%
+  filter(term == "sdtemp") %>%
+  filter(p.value < 0.05)
+
+
+p.hazard = ggplot(coef_long) +
+  geom_smooth(data = subset(coef_long, TTD_Temp_Trt %in% sig_df$TTD_Temp_Trt), 
+              aes(x = sdtemp, y = value), method = 'lm', color = 'black', linetype = 2, linewidth = 0.3) +
+  geom_point(aes(x = sdtemp, y = value, fill = meantemp), shape = 21, stroke = 0.2) +
   ylab('Hazard Ratio (Expß)') +
   xlab('SD Temperature (°C)') +
-  scale_fill_gradientn(colours = c("#fcbba1", "#fc9272", "#fb6a4a", "#de2d26", "#a50f15","#421401")) +
+  scale_fill_gradientn(colours = c("#fcbba1", "#fc9272", "#fb6a4a", "#de2d26", "#a50f15","#421401"), name = 'Mean\nTemp (°C)') +
   theme_bw(base_size = 9) +
-  labs(title = 'Temp = 20°C')
+  facet_wrap(~TTD_Temp_Trt, ncol = 2,
+             labeller = label_bquote(Temp == .(TTD_Temp_Trt) * degree * C)); p.hazard
 
-p2 = ggplot(coef_df) +
-  geom_point(aes(x = sdtemp, y = coef_11, fill = meantemp), shape = 21, stroke = 0.2) +
-  ylab('Hazard Ratio (Expß)') +
-  xlab('SD Temperature (°C)') +
-  scale_fill_gradientn(colours = c("#fcbba1", "#fc9272", "#fb6a4a", "#de2d26", "#a50f15","#421401")) +
-  theme_bw(base_size = 9) +
-  labs(title = 'Temp = 11°C')
-
-p2 + p1 + plot_layout(guides = 'collect')
-ggsave('figures/Fig3_HazardRatios.png', width = 6.5, height = 2, dpi = 500)
+ggsave(plot = p.hazard, 'figures/FigX_HazardRatios.png', width = 6.5, height = 2, dpi = 500)
 
