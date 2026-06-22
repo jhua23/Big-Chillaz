@@ -44,7 +44,7 @@ p.chl = ggplot(lc) +
   ylab('Chlorophyll-a (µg/L)') +
   xlab('Days') + xlim(0,45) +
   facet_wrap(~NaCl,
-             labeller = label_bquote(NaCl == .(NaCl) ~ mg * L)) +
+             labeller = label_bquote(NaCl == .(NaCl) ~ g~L^{-1})) +
   theme_bw(base_size = 9); p.chl
 
 ################ Tadpole mortality through time ################
@@ -79,7 +79,7 @@ p.tadpole = tadpole.mortality |>
   ylab('Tadpoles remaining (%)') +
   xlab('Days') + xlim(0,45) +
   facet_wrap(~NaCl,
-             labeller = label_bquote(NaCl == .(NaCl) ~ mg * L)) +
+             labeller = label_bquote(NaCl == .(NaCl) ~ g~L^{-1})) +
   theme_bw(base_size = 9)
 
 
@@ -113,7 +113,7 @@ p.periphyton = periphyton.mass |>
   ylab('Periphyton mass (mg)') +
   xlab('Days') + xlim(0,45) +
   facet_wrap(~NaCl,
-             labeller = label_bquote(NaCl == .(NaCl) ~ mg * L)) +
+             labeller = label_bquote(NaCl == .(NaCl) ~ g~L^{-1})) +
   theme_bw(base_size = 9); p.periphyton
 
 ################ Mass through time ################
@@ -137,7 +137,7 @@ p.mass = ggplot(lil.mass |> filter(Temp_variability_trt %in% c('High','Low'))) +
   ylab('Mass (g)') +
   xlab('Days') + xlim(0,45) +
   facet_wrap(~NaCl,
-             labeller = label_bquote(NaCl == .(NaCl) ~ mg * L)) +
+             labeller = label_bquote(NaCl == .(NaCl) ~ g~L^{-1})) +
   theme_bw(base_size = 9); p.mass
 
 ################ Join plots ################
