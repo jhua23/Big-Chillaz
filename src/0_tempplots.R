@@ -133,7 +133,7 @@ BB
 p1 + p3 +
   plot_layout(design = layout, heights = c(0.7,2))
 
-ggsave('figures/Fig1_tempprofiles.png', width = 6.5, height = 4, dpi = 500)
+ggsave('figures/FigX_tempprofiles.png', width = 6.5, height = 4, dpi = 500)
 
 temp.10 = temp_final |> group_by(Temp_Trt) |> 
   # filter(Temp != 21.5) |> 
@@ -169,7 +169,7 @@ p.tiles = ggplot(temp_day) +
         legend.title = element_text(size = 7),
         legend.text = element_text(size = 7))
 
-ggsave(plot = p.tiles, 'figures/Fig1_tempTiles.png', width = 3, height = 3, dpi = 500)
+ggsave(plot = p.tiles, 'figures/FigX_tempTiles.png', width = 3, height = 3, dpi = 500)
 
 
 
