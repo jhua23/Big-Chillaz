@@ -53,7 +53,7 @@ df_plot <- realtemps %>%
   mutate(year = year(sampledate)) %>%
   group_by(year) %>%
   mutate(start_date = first(sampledate),
-         label = paste0(year, " (", start_date, ")")) %>%
+         label = paste0("(", start_date, ")")) %>%
   ungroup()
 
 # summarize each window
@@ -65,7 +65,7 @@ df_stats <- df_plot %>%
   )
 
 
-ggplot(df_plot, aes(x = day, y = temp, group = label, color = label)) +
+p.met = ggplot(df_plot, aes(x = day, y = temp, group = label, color = label)) +
   # SD envelope as rectangle
   geom_rect(data = df_stats[1,], aes(xmin = 1, xmax = 14,
       ymin = mean_temp - sd_temp,
@@ -77,21 +77,16 @@ ggplot(df_plot, aes(x = day, y = temp, group = label, color = label)) +
   # mean line
   geom_hline(data = df_stats, aes(yintercept = mean_temp, color = label),
     linetype = "dashed", linewidth = 0.8) +
-  
   # +1 SD
   geom_hline(data = df_stats, aes(yintercept = mean_temp + sd_temp, color = label),
     linetype = "dotted", linewidth = 0.8) +
   # -1 SD
   geom_hline(data = df_stats, aes(yintercept = mean_temp - sd_temp, color = label),
              linetype = "dotted", linewidth = 0.8) +
-  
-  
   geom_line(linewidth = 0.7) +
   geom_point() +
-  
   scale_color_manual(values = c('red4','lightblue4')) +
   scale_fill_manual(values = c('red4','lightblue3'), guide = "none") +
-  
   scale_x_continuous(breaks = 0:14, expand = c(0, 0)) +
   labs(x = "2-week period",
     y = "Air Temperature (°C)",
@@ -102,7 +97,7 @@ ggplot(df_plot, aes(x = day, y = temp, group = label, color = label)) +
         legend.text = element_text(size = 7),
         legend.key.height = unit(0.3,'cm'))
 
-fggsave('figures/FigX_RealTemps.png', width = 3, height = 2.5, dpi = 500)
+ggsave(plot = p.met, 'figures/FigX_RealTemps.png', width = 3, height = 2.5, dpi = 500)
 
 
 

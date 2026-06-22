@@ -11,15 +11,15 @@
 lil.temp.high = read_csv('Data/RawLoggerData/ChorusFrogHighVarabilityTemp_Pool_13Apr25.csv') |> 
   rename(date.time = 2, temp = 3) |> 
   select(date.time, temp) |> 
-  mutate(date.time = mdy_hm(date.time)) |> 
-  mutate(Temp_Trt = 'high') |> 
+  mutate(date.time = mdy_hm(date.time, tz = "America/Chicago")) |> 
+  mutate(Temp_Trt = '1H') |> 
   slice(-(1:5))
 
 lil.temp.low = read_csv('Data/RawLoggerData/ChorusFrogLowVarabilityTemp_Pool_13Apr25.csv') |> 
   rename(date.time = 2, temp = 3) |> 
   select(date.time, temp) |> 
-  mutate(date.time = mdy_hm(date.time)) |> 
-  mutate(Temp_Trt = 'low') |> 
+  mutate(date.time = mdy_hm(date.time, tz = "America/Chicago")) |> 
+  mutate(Temp_Trt = '1L') |> 
   slice(-(1:5))
 
 ##### remove bad pocket data before April 11, extend times #####
@@ -29,7 +29,7 @@ lil.temp.high.fill <- lil.temp.high |>
   date.time = seq(
     from = as.POSIXct("2025-04-11 12:03:00") + lubridate::minutes(5),
     to = as.POSIXct("2025-04-14 12:03:00"), by = "5 min"),
-  temp = 21.5, Temp_Trt = "high"))
+  temp = 21.5, Temp_Trt = "1H"))
 
 lil.temp.low.fill <- lil.temp.low |> 
   filter(date.time < as.POSIXct("2025-04-11 12:03:00")) |> 
@@ -37,14 +37,16 @@ lil.temp.low.fill <- lil.temp.low |>
     date.time = seq(
       from = as.POSIXct("2025-04-11 12:03:00") + lubridate::minutes(5),
       to = as.POSIXct("2025-04-17 12:03:00"), by = "5 min"),
-    temp = 21.5, Temp_Trt = "low"))
+    temp = 21.5, Temp_Trt = "1L"))
 
 # Join the two datasets 
 lil.temp = lil.temp.high.fill |> bind_rows(lil.temp.low.fill) |> 
-  mutate(study = 'LC')
+  mutate(study = 'LC') |> 
+  rename(Date.Time = date.time, 
+         Temp = temp)
 
 ggplot(lil.temp) +
-  geom_path(aes(x = date.time, y = temp, col = Temp_Trt)) +
+  geom_path(aes(x = Date.Time, y = Temp, col = Temp_Trt)) +
   geom_vline(aes(xintercept = as.POSIXct('2025-04-11 12:00'))) +
   geom_vline(aes(xintercept = as.POSIXct('2025-04-14 12:00')), linetype = 2) +
   geom_vline(aes(xintercept = as.POSIXct('2025-04-17 12:00')), linetype = 2) +
@@ -60,6 +62,6 @@ ggplot(lil.temp) +
 lil.temp |> 
   # filter(date.time < as.POSIXct('2025-04-11 12:00')) |> 
   group_by(Temp_Trt) |> 
-  summarise(meantemp = mean(temp, na.rm = T),
-            sdtemp = sd(temp, na.rm = T))
+  summarise(meantemp = mean(Temp, na.rm = T),
+            sdtemp = sd(Temp, na.rm = T))
 

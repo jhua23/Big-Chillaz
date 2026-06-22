@@ -1,4 +1,8 @@
-source('src/0_littlechillaz_mass.R') # load little chillaz mass 
+########################### Load little chillaz mass data ###########################
+lc.mass = read_csv('Data/lilchillaz_mass_take downs.csv') |> 
+  rename(Bucket_location = bucket, date_mass = date) |> 
+  mutate(Bucket_location = as.numeric(Bucket_location)) |> 
+  mutate(mass_g = if_else(mass_g > 0.25, mass_g/10, mass_g))
 
 ########################### Load little chillaz data ###########################
 lc = read_csv('Data/LilChillaz_Microcosms_Water_quality_Phyto_Periphyton_Tadpole.csv') |> 
@@ -7,7 +11,8 @@ lc = read_csv('Data/LilChillaz_Microcosms_Water_quality_Phyto_Periphyton_Tadpole
   mutate(ending_density = if_else(Temp_variability_trt == 'Background' & destructive_sample ==1, 
                                   0, ending_density)) |> 
   group_by(Temp_variability_trt, Bucket_location, date) |> # get rid of replicate samples
-  summarise_all(first)
+  summarise_all(first) |> 
+  left_join(lc.mass)
   
 dup.buckets = lc |> group_by(Bucket_location) |> 
   filter(sum(destructive_sample) > 1) # what to do with bucket 28? 
@@ -117,21 +122,22 @@ p.periphyton = periphyton.mass |>
   theme_bw(base_size = 9); p.periphyton
 
 ################ Mass through time ################
-mass.medians = lil.mass |> 
+mass.medians = lc |> 
+  filter(destructive_sample == 1) |> 
   filter(Temp_variability_trt %in% c('High','Low')) |> 
   group_by(Temp_variability_trt, NaCl, day_since_start) |> 
-  summarise(Mass = median(Mass, na.rm = T))
+  summarise(mass_g = median(mass_g, na.rm = T))
 
-p.mass = ggplot(lil.mass |> filter(Temp_variability_trt %in% c('High','Low'))) +
+p.mass = ggplot(lc |> filter(Temp_variability_trt %in% c('High','Low'))) +
   geom_path(data = mass.medians, 
-            aes(x = day_since_start, y = Mass,
+            aes(x = day_since_start, y = mass_g,
                 col = Temp_variability_trt), linetype = 2) +
-  geom_boxplot(aes(x = day_since_start, y = Mass, 
+  geom_boxplot(aes(x = day_since_start, y = mass_g, 
                    fill = Temp_variability_trt,
                    group = interaction(day_since_start, Temp_variability_trt)),
                linewidth = 0.3) +
   geom_point(aes(x = day_since_start,
-                 y = Mass, fill = Temp_variability_trt), shape = 21) +
+                 y = mass_g, fill = Temp_variability_trt), shape = 21) +
   scale_fill_manual(values = c('#a6441e', 'lightblue3')) +
   scale_color_manual(values = c('#a6441e', 'lightblue3')) +
   ylab('Mass (g)') +

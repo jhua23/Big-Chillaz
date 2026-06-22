@@ -2,6 +2,7 @@
 library(tidyverse)
 library(patchwork)
 library(lemon)
+library(khroma)
 
 source('src/functions/ratefunction.r')
 source('src/0_lilTemps.R')
@@ -42,11 +43,12 @@ ggplot(pools.og) +
 
 # Calculate mean and sd of microcosm temperatures 
 temp_final <- temp |> 
+  bind_rows(lil.temp) |> 
   group_by(Temp_Trt) |> 
-  mutate(sdtemp = sd(Temp), meantemp = mean(Temp)) |> 
+  mutate(sdtemp = sd(Temp, na.rm = T), meantemp = mean(Temp, na.rm = T)) |> 
   mutate(days_since_start = as.numeric(Date.Time - min(Date.Time),
                                        units = "days")) |>
-  mutate(Temp_Trt = factor(Temp_Trt, levels = c("A5", "A8", "A12", "A18", "A24","X12",
+  mutate(Temp_Trt = factor(Temp_Trt, levels = c("1H", "1L", "A5", "A8", "A12", "A18", "A24","X12",
                                                   "B5", "B8", "B12", "B18", "B24", 
                                                 "A", "B", "C", "D", "E", "F"))) |> 
   # mutate(Temp_Trt_label = paste0(Temp_Trt,', ', round(sdtemp,1))) |> 
@@ -101,7 +103,22 @@ p2 = ggplot(temp_final |> filter(study == 'remix')) +
   theme_bw(base_size = 9) +
   theme(#axis.title.x = element_blank(),
         legend.title = element_text(size = 8),
-        legend.key.height = unit(0.4,'cm'))
+        legend.key.height = unit(0.4,'cm')); p2
+
+p3 =  ggplot(temp_final |> filter(study == 'LC')) +
+  geom_path(aes(x = days_since_start, y = meantemp, group = Temp_Trt), linetype = 3) +
+  geom_path(aes(x = days_since_start, y = Temp, group = Temp_Trt, col = sdtemp)) +
+  ylim(4.8, 25) +
+  scale_colour_gradientn(colours = c("#fcbba1", "#fc9272", "#fb6a4a", "#de2d26", "#a50f15","#421401"), 
+                         limits = c(2,7.6), name = 'Temp SD') +
+  scale_x_continuous(breaks = c(0,5,10)) +
+  facet_wrap(~Temp_Trt_label, nrow = 2) +
+  ylab('Temperature °C)') +
+  xlab('Days in Microcosm') +
+  theme_bw(base_size = 9) +
+  theme(#axis.title.x = element_blank(),
+    legend.title = element_text(size = 8),
+    legend.key.height = unit(0.4,'cm')); p3
 
 # lemon::gtable_show_names(ggplotGrob(p2))
 p3 = lemon::reposition_legend(
@@ -123,4 +140,36 @@ temp.10 = temp_final |> group_by(Temp_Trt) |>
   mutate(usetemp = if_else(Temp > 10, Temp, 0)) |> 
   summarise(totalTemp10 = sum(usetemp), sdtemp = sd(Temp), meantemp = mean(Temp)) |> 
   arrange(totalTemp10)
+
+######## Daily temperature tile plot ##############
+temp_day = temp_final |> 
+  mutate(days = floor(days_since_start)) |> 
+  group_by(Temp_Trt, days, meantemp, sdtemp) |> 
+  summarise(tempday = mean(Temp)) |> 
+  mutate(t16 = tempday - 16) |> 
+  ungroup()
+
+max(temp_day$tempday)
+min(temp_day$tempday)
+
+p.tiles = ggplot(temp_day) +
+  geom_tile(aes(x = days, y = Temp_Trt, fill = tempday), col = 'black') +
+  scale_fill_gradientn(colours = color("BuRd")(20),name = 'Temp (°C)',
+                       breaks = 5:25,
+                       labels = function(x) ifelse(x %% 5 == 0, x, "")) +
+  scale_y_discrete(limits = rev) +
+  scale_x_continuous(limits = c(0,15.8), expand = c(0,0)) +
+  ylab('Temperature Treatment') +
+  xlab('Days in Microcosm') +
+  geom_text(data = distinct(temp_day, Temp_Trt, meantemp, sdtemp),
+            aes(x = 15.6, y = Temp_Trt, label = paste0(round(meantemp, 1),'(',round(sdtemp, 1),')')), hjust = 1, size = 2)  +
+  theme_bw(base_size = 9) +
+  theme(legend.position = 'bottom',
+        legend.key.height = unit(0.2,'cm'),
+        legend.title = element_text(size = 7),
+        legend.text = element_text(size = 7))
+
+ggsave(plot = p.tiles, 'figures/Fig1_tempTiles.png', width = 3, height = 3, dpi = 500)
+
+
 

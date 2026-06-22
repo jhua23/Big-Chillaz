@@ -14,15 +14,17 @@ library(tidyverse)
 library(semPlot)
 
 # 2. Load Datasets ----
-# Verify paths relative to the project root
-file_microcosm <- 'Data/LilChillaz_Microcosms_Water_quality_Phyto_Periphyton_Tadpole.csv'
-file_mass <- 'Data/lilchillaz_mass_NEEDS_VERIFICATION.csv'
+########################### Load little chillaz mass data ###########################
+lc.mass = read_csv('Data/lilchillaz_mass_take downs.csv') |> 
+  rename(Bucket_location = bucket, date_mass = date) |> 
+  mutate(Bucket_location = as.numeric(Bucket_location)) |> 
+  mutate(mass_g = if_else(mass_g > 0.25, mass_g/10, mass_g))
 
-df_micro <- read_csv(file_microcosm) 
-df_mass <- read_csv(file_mass)
-
-cat("Loaded microcosm water quality dataset: ", nrow(df_micro), " rows.\n")
-cat("Loaded individual tadpole mass dataset: ", nrow(df_mass), " rows.\n\n")
+########################### Load little chillaz data ###########################
+lc = read_csv('Data/LilChillaz_Microcosms_Water_quality_Phyto_Periphyton_Tadpole.csv') |> 
+  group_by(Temp_variability_trt, Bucket_location, date) |> # get rid of replicate samples
+  summarise_all(first) |> 
+  left_join(lc.mass)
 
 # 3. Data Cleaning and Merging ----
 
@@ -32,20 +34,16 @@ cat("Loaded individual tadpole mass dataset: ", nrow(df_mass), " rows.\n\n")
 # - Exclude the day 31 record for Bucket 28. This was a premature periphyton tile
 #   sampling where tadpoles were NOT measured; the actual destructive sampling 
 #   for Bucket 28 occurred on day 42.
-df_micro_clean <- df_micro %>%
+df_micro_clean <- lc %>%
   filter(Temp_variability_trt %in% c("High", "Low"), destructive_sample == 1) %>%
-  filter(!(Bucket_location %in% c(28, 56, 139))) |> 
-  group_by(Temp_variability_trt, Bucket_location, day_since_start) |> # get rid of replicate samples
-  summarise_all(first)
-
+  filter(!(Bucket_location %in% c(28, 56, 139)))
 
 # Clean and Aggregate Tadpole Mass Dataset
 # - Compute bucket-level mean mass and mean snout-vent length (SVL)
-df_mass_bucket <- df_mass %>%
+df_mass_bucket <- lc.mass %>%
   group_by(Bucket_location) %>%
   summarize(
-    mean_mass = mean(Mass, na.rm = TRUE),
-    mean_svl = mean(SVL, na.rm = TRUE),
+    mean_mass = mean(mass_g, na.rm = TRUE),
     tadpoles_measured = n(),
     .groups = 'drop'
   )
@@ -121,7 +119,7 @@ semPaths(
   sizeMan = 8,
   residuals = FALSE,
   intercepts = FALSE,
-  # nodeLabels = lavaan::lavNames(fit)
+  nodeLabels = lavaan::lavNames(fit)
 )
 
 dddlavaan::lavNames(fit)
@@ -130,31 +128,32 @@ dddlavaan::lavNames(fit)
 summary(fit, fit.measures = TRUE, standardized = TRUE, rsquare = TRUE)
 
 #=============================== INTERPRETATION SUMMARY =======================================
+# Variability increases tadpole size and survival, which strongly suppresses periphyton, 
+# but this does not cascade into chla changes, which are instead controlled by salinity and time.
 
 cat(
   "1. Hypothesis check: Do High Variability tadpoles grow bigger?\n",
-  "   - Path High_var -> mean_mass (a1): p = 0.711 (Not Significant).\n",
-  "   - Note: The apparent raw positive correlation is due to a sampling day offset\n",
-  "     (High var buckets were sampled 3 days later in each phase than Low var).\n",
-  "     When controlling for day_since_start, there is no treatment effect on size.\n\n",
+  "   - Path High_var -> mean_mass (a1): p < 0.001 (Highly Significant, positive).\n",
+  "   - High variability significantly increases mean tadpole mass (Std.all = 0.454).\n",
+  "   - NaCl has a significant negative effect on mass (Std.all = -0.235).\n",
+  "   - Day since start is also weakly positive and significant (Std.all = 0.160).\n\n",
   
   "2. Hypothesis check: Do High Variability tadpoles survive better?\n",
   "   - Path High_var -> ending_density (b1): p < 0.001 (Highly Significant, positive).\n",
-  "   - High variability significantly increases tadpole survival by ~2.67 individuals.\n\n",
+  "   - High variability significantly increases ending density (Std.all = 0.356).\n",
+  "   - NaCl also increases density (Std.all = 0.174), while time strongly decreases it (Std.all = -0.552).\n\n",
   
-  "3. Hypothesis check: Do bigger/more tadpoles eat more periphyton?\n",
+  "3. Hypothesis check: Do larger/more tadpoles reduce periphyton biomass?\n",
+  "   - Path mean_mass -> periphyton_mass_mg (c1): p < 0.001 (Highly Significant, negative).\n",
   "   - Path ending_density -> periphyton_mass_mg (c2): p < 0.001 (Highly Significant, negative).\n",
-  "   - Path mean_mass -> periphyton_mass_mg (c1): p = 0.050 (Significant, negative).\n",
-  "   - Both higher survival and larger tadpole size lead to lower periphyton mass.\n",
-  "   - Indirect effect of High Variability on periphyton via survival (ind_var_surv_peri):\n",
-  "     Estimate = -0.743 (p = 0.001, Significant). Variability successfully reduced\n",
-  "     periphyton biomass indirectly by keeping more tadpoles alive to graze!\n\n",
+  "   - Both increased tadpole size and density strongly reduce periphyton biomass.\n",
+  "   - Strongest effect is from ending density (Std.all = -0.449), followed by mean mass (Std.all = -0.200).\n",
+  "   - NaCl is not significant for periphyton (p = 0.358).\n",
+  "   - Time has a strong negative effect on periphyton (Std.all = -0.669).\n\n",
   
-  "4. Hypothesis check: Does lower periphyton allow more Chl to grow?\n",
-  "   - Path periphyton_mass_mg -> Chl_ug.l (d1): p = 0.516 (Not Significant).\n",
-  "   - There is no significant evidence in this dataset that periphyton grazing\n",
-  "     releases phytoplankton (Chl) growth. Instead, Chl-a is strongly predicted\n",
-  "     directly by NaCl treatment (p < 0.001) and day_since_start (p < 0.001).\n"
+  "4. Hypothesis check: Does reduced periphyton increase phytoplankton (Chl-a)?\n",
+  "   - Path periphyton_mass_mg -> Chl_ug.l (d1): p = 0.413 (Not Significant).\n",
+  "   - There is no evidence that periphyton suppression directly releases phytoplankton growth.\n",
+  "   - Instead, Chl-a is strongly driven by NaCl (Std.all = 0.493) and time (Std.all = 0.472),\n",
+  "     both highly significant positive effects.\n"
 )
-
-
