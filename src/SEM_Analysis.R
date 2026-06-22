@@ -10,6 +10,8 @@
 # Ensure lavaan and dplyr are installed: install.packages(c("lavaan", "dplyr"))
 library(dplyr)
 library(lavaan)
+library(tidyverse)
+library(semPlot)
 
 # 2. Load Datasets ----
 # Verify paths relative to the project root
@@ -108,6 +110,21 @@ cat("Fitting the SEM model in lavaan...\n")
 # to handle the missing mean_mass values for buckets where ending_density was 0.
 # This prevents dropping these dead buckets, which contain crucial survival information.
 fit <- sem(sem_model, data = df_sem, missing = "FIML")
+
+# Visualize SEM 
+semPaths(
+  fit,
+  what = "std",          # standardized coefficients
+  whatLabels = "std",
+  layout = "tree",
+  edge.label.cex = 1.1,
+  sizeMan = 8,
+  residuals = FALSE,
+  intercepts = FALSE,
+  # nodeLabels = lavaan::lavNames(fit)
+)
+
+dddlavaan::lavNames(fit)
 
 # 6. Print Detailed Summary ----
 summary(fit, fit.measures = TRUE, standardized = TRUE, rsquare = TRUE)
