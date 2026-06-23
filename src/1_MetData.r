@@ -20,6 +20,10 @@ windows <- met_spring %>%
   mutate(start = lag(sampledate, 13),
          end   = sampledate)
 
+# Histograms of SDs in spring 
+ggplot(windows) +
+  geom_histogram(aes(x = sd14), fill = 'gold', col = 'black', binwidth = 1)
+
 # Target 1: mean = 15.1, sd = 4.7
 target1 <- windows %>%
   mutate(score = abs(mean14 - 15.1) + abs(sd14 - 4.7)) %>%
