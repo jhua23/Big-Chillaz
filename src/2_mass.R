@@ -44,10 +44,20 @@ sig_df <- lm_df %>%
   filter(p.value < 0.05)
 
 # Linear model with multiple regression include mean temp
-lm_df_multiple <- ttd.clean |> filter(TTD_Trt == 'NaCl') |> 
-  # group_by(TTD_Temp_Trt) |> 
-  group_by(TTD_Temp_Trt, sdtemp, meantemp) %>%
-  summarise(Mass_mg = median(Mass_mg, na.rm = T)) |> ungroup() |> 
+ttd.mass.medians = ttd.clean |> 
+  filter(TTD_Trt == 'NaCl') |> 
+  group_by(TTD_Temp_Trt, sdtemp, meantemp) |> 
+  summarise(Mass_0.75 = quantile(Mass_mg, 0.75, na.rm = T),
+            Mass_0.25 = quantile(Mass_mg, 0.25, na.rm = T),
+            Mass_mg = median(Mass_mg, na.rm = T)) |> 
+  ungroup()
+
+lm_df <- ttd.mass.medians |> 
+  group_by(TTD_Temp_Trt) |> 
+  do(tidy(lm(Mass_mg ~ sdtemp, data = .))) %>%
+  ungroup()
+
+lm_df_multiple <- ttd.mass.medians |> 
   group_by(TTD_Temp_Trt) |> 
   do(tidy(lm(Mass_mg ~ sdtemp + meantemp, data = .))) %>%
   ungroup()
@@ -59,13 +69,15 @@ sig_df <- lm_df_multiple %>%
 
 p.mass = ggplot(ttd.clean |> filter(TTD_Trt == 'NaCl')) +
   # Points
-  geom_point(aes(x = sdtemp, y = Mass_mg, fill = meantemp), shape = 21, stroke = 0.2) +
+  geom_jitter(aes(x = sdtemp, y = Mass_mg, fill = meantemp), width = 0.05, # all points 
+              size = 0.8, shape = 21, alpha = 0.7, stroke = 0.2) +
+  geom_segment(data = ttd.mass.medians, aes(x = sdtemp, xend = sdtemp, y = Mass_0.25, yend = Mass_0.75), color = 'black') + # 25th to 75th percentile
+  geom_point(data = ttd.mass.medians, aes(x = sdtemp, y = Mass_mg, fill = meantemp), # median 
+             size = 2, shape = 22, stroke = 0.2) +
   # geom_text(data = mass.join.labels, 
   #           aes(x = sdtemp, y = Mass_mg+1, label = Temp_Trt, color = meantemp), size = 2) +
-  scale_fill_gradientn(colours = c("#fcbba1", "#fc9272", "#fb6a4a", "#de2d26", "#a50f15","#421401"), 
-                       name = 'Mean Temp') +
-  scale_color_gradientn(colours = c("#fcbba1", "#fc9272", "#fb6a4a", "#de2d26", "#a50f15","#421401"), 
-                        name = 'Mean Temp') +
+  scale_fill_gradientn(colours = color("smoothrainbow")(20)[8:20], name = 'Mean\nTemp (°C)') +
+  scale_color_gradientn(colours = color("smoothrainbow")(20)[8:20]) +
   xlab('SD Temperature (°C)') + ylab('Mass (mg)') +
   facet_wrap(~TTD_Temp_Trt, ncol = 2,
              labeller = label_bquote(Temp == .(TTD_Temp_Trt) * degree * C)) +

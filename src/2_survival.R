@@ -83,14 +83,15 @@ sig_df <- lm_df %>%
   filter(term == "sdtemp") %>%
   filter(p.value < 0.05)
 
-
 p.hazard = ggplot(coef_long) +
   geom_smooth(data = subset(coef_long, TTD_Temp_Trt %in% sig_df$TTD_Temp_Trt), 
               aes(x = sdtemp, y = value), method = 'lm', color = 'black', linetype = 2, linewidth = 0.3) +
-  geom_point(aes(x = sdtemp, y = value, fill = meantemp), shape = 21, stroke = 0.2) +
+  geom_point(aes(x = sdtemp, y = value, fill = meantemp), shape = 21, stroke = 0.2, size = 2, alpha = 0.8) +
   ylab('Hazard Ratio (Expß)') +
   xlab('SD Temperature (°C)') +
-  scale_fill_gradientn(colours = c("#fcbba1", "#fc9272", "#fb6a4a", "#de2d26", "#a50f15","#421401"), name = 'Mean\nTemp (°C)') +
+  # scale_fill_gradientn(colours = c("#fcbba1", "#fc9272", "#fb6a4a", "#de2d26", "#a50f15","#421401"), name = 'Mean\nTemp (°C)') +
+  scale_fill_gradientn(colours = color("smoothrainbow")(20)[8:20], name = 'Mean\nTemp (°C)') +
+  scale_color_gradientn(colours = color("smoothrainbow")(20)[8:20]) +
   theme_bw(base_size = 9) +
   facet_wrap(~TTD_Temp_Trt, ncol = 2,
              labeller = label_bquote(Temp == .(TTD_Temp_Trt) * degree * C)); p.hazard

@@ -9,7 +9,8 @@ met_spring <- met %>%
   filter(month(sampledate) %in% 3:6) %>%
   group_by(sampledate) %>%                      # daily mean first if sub-daily data
   summarize(temp = mean(max_air_temp_adjusted, na.rm = TRUE)) %>%
-  ungroup()
+  ungroup() |> 
+  filter(year(sampledate) >= 1960)
 
 # rolling 14-day windows
 windows <- met_spring %>%
@@ -24,15 +25,19 @@ windows <- met_spring %>%
 ggplot(windows) +
   geom_histogram(aes(x = sd14), fill = 'gold', col = 'black', binwidth = 1)
 
-# Target 1: mean = 15.1, sd = 4.7
+mu = 16.5
+sigma1 = 3
+sigma2 = 6.5
+
+# Target 1
 target1 <- windows %>%
-  mutate(score = abs(mean14 - 15.1) + abs(sd14 - 4.7)) %>%
+  mutate(score = abs(mean14 - mu) + abs(sd14 - sigma1)) %>%
   arrange(score)
 target1 %>% select(start, end, mean14, sd14) %>% slice(1:5)
 
 # Target 2: mean = 15.1, sd = 7.5
 target2 <- windows %>%
-  mutate(score = abs(mean14 - 15.1) + abs(sd14 - 7.5)) %>%
+  mutate(score = abs(mean14 - mu) + abs(sd14 - sigma2)) %>%
   arrange(score)
 
 target2 %>% select(start, end, mean14, sd14) %>% slice(1:5)
@@ -96,10 +101,12 @@ p.met = ggplot(df_plot, aes(x = day, y = temp, group = label, color = label)) +
     y = "Air Temperature (°C)",
     color = "Window start") +
   theme_bw(base_size = 9) +
-  theme(legend.position = c(0.75,0.1),
+  theme(legend.position = c(0.4,0.05),
+        legend.background = element_blank(),
+        legend.direction = 'horizontal',
         legend.title = element_blank(), 
         legend.text = element_text(size = 7),
-        legend.key.height = unit(0.3,'cm'))
+        legend.key.height = unit(0.3,'cm')); p.met
 
 ggsave(plot = p.met, 'figures/FigX_RealTemps.png', width = 3, height = 2.5, dpi = 500)
 
