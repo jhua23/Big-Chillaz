@@ -38,16 +38,17 @@ destruction |>
 ################ Chlorophyll concentrations through time ################
 
 p.chl = ggplot(lc) +
-  geom_point(aes(x = day_since_start, y = Chl_ug.l, col = Temp_variability_trt),
-             alpha = 0.5, size = 0.6) +
+  geom_point(aes(x = day_since_start, y = Chl_ug.l, fill = Temp_variability_trt),
+             alpha = 0.5, size = 0.6, shape = 21, linewidth = 0.2) +
   geom_smooth(aes(x = day_since_start, y = Chl_ug.l, col = Temp_variability_trt, 
                   group = Temp_variability_trt), alpha = 0.1) +
   geom_smooth(aes(x = day_since_start, y = Chl_ug.l, col = Temp_variability_trt,
                   group = Temp_variability_trt), se = FALSE) +
 
   scale_color_manual(values = c('grey','#a6441e', 'lightblue3'), 'Treatment') +
+  scale_fill_manual(values = c('grey','#a6441e', 'lightblue3'), 'Treatment') +
   ylab('Chlorophyll-a (µg/L)') +
-  xlab('Days') + xlim(0,45) +
+  xlab('Days in microcosm') + xlim(0,45) +
   facet_wrap(~NaCl,
              labeller = label_bquote(NaCl == .(NaCl) ~ g~L^{-1})) +
   theme_bw(base_size = 9); p.chl
@@ -82,7 +83,7 @@ p.tadpole = tadpole.mortality |>
   scale_fill_manual(values = c('#a6441e', 'lightblue3'), name = 'Treatment') +
   scale_color_manual(values = c('#a6441e', 'lightblue3'), name = 'Treatment') +
   ylab('Tadpoles remaining (%)') +
-  xlab('Days') + xlim(0,45) +
+  xlab('Days in microcosm') + xlim(0,45) +
   facet_wrap(~NaCl,
              labeller = label_bquote(NaCl == .(NaCl) ~ g~L^{-1})) +
   theme_bw(base_size = 9)
@@ -116,7 +117,7 @@ p.periphyton = periphyton.mass |>
   scale_fill_manual(values = c('grey','#a6441e', 'lightblue3'), name = 'Treatment') +
   scale_color_manual(values = c('#a6441e', 'lightblue3'), name = 'Treatment', guide = "none") +
   ylab('Periphyton mass (mg)') +
-  xlab('Days') + xlim(0,45) +
+  xlab('Days in microcosm') + xlim(0,45) +
   facet_wrap(~NaCl,
              labeller = label_bquote(NaCl == .(NaCl) ~ g~L^{-1})) +
   theme_bw(base_size = 9); p.periphyton
@@ -141,52 +142,83 @@ p.mass = ggplot(lc |> filter(Temp_variability_trt %in% c('High','Low'))) +
   scale_fill_manual(values = c('#a6441e', 'lightblue3')) +
   scale_color_manual(values = c('#a6441e', 'lightblue3')) +
   ylab('Mass (g)') +
-  xlab('Days') + xlim(0,45) +
+  xlab('Days in microcosm') + xlim(0,45) +
   facet_wrap(~NaCl,
              labeller = label_bquote(NaCl == .(NaCl) ~ g~L^{-1})) +
   theme_bw(base_size = 9); p.mass
 
 ################ Join plots ################
+facet_theme_nice <- 
+  theme(strip.background = element_rect(fill = "grey92", color = NA),
+        strip.text = element_text(size = 8, face = "bold",  margin = margin(t = 1, b = 1)),
+        panel.spacing = unit(1, "lines"),
+        panel.border = element_rect(color = "grey70", fill = NA, linewidth = 0.5),
+        panel.grid.major = element_line(color = "grey92", linewidth = 0.3),
+        panel.grid.minor = element_blank(),
+        panel.background = element_rect(fill = "grey98", color = NA),
+        plot.margin = margin(t = 5, r = 5, b = 5, l = 15))
 
-(p.tadpole + theme(legend.position = 'none', axis.title.x = element_blank())) / 
-  (p.periphyton + theme(axis.title.x = element_blank())) / 
-  (p.chl + theme(legend.position = 'none', axis.title.x = element_blank())) /
-  (p.mass + theme(legend.position = 'none')) +
-  plot_layout(guides = 'collect')
 
-ggsave('figures/Fig5_littlechillaz_SD.png', width = 6.5, height = 7, dpi = 500)
+# (p.tadpole + theme(legend.position = 'none', axis.title.x = element_blank())) / 
+#   (p.periphyton + theme(axis.title.x = element_blank())) / 
+#   (p.chl + theme(legend.position = 'none', axis.title.x = element_blank())) /
+#   (p.mass + theme(legend.position = 'none')) +
+#   plot_layout(guides = 'collect') & facet_theme_nice
+
+
+top = plot_grid(
+  p.tadpole + facet_theme_nice + theme(axis.title.x = element_blank(), legend.position = 'none'),
+  p.periphyton + facet_theme_nice + theme(axis.title.x = element_blank(), legend.key.width = unit(0.3,'cm')),
+  p.chl + facet_theme_nice + theme(axis.title.x = element_blank(), legend.position = 'none'),
+  p.mass + facet_theme_nice + theme(legend.position = 'none'),
+  ncol = 1,
+  labels = c("(a)","(b)", "(c)","(d)"),
+  label_size = 8,
+  # label_x = -0.01,   # shift labels left
+  align = 'v'
+)
+
+plot_grid(
+  top,
+  p.sem + theme(plot.margin = margin(t = -5, r = 5, b = 1, l = 15)),
+  ncol = 1,
+  labels = c("", "(e)"),
+  rel_heights = c(4,1),
+  label_size = 8
+)
+
+ggsave('figures/Fig3_littlechillaz_SD.png', width = 6.5, height = 7, dpi = 500,
+       bg = 'white')
 
 ######################## other plots ########################
-lc |> 
-  ggplot() +
-  geom_point(aes(x = ending_density, y = Chl_ug.l, col = as.factor(NaCl))) +
-  scale_color_manual(values = c('lightblue4', 'gold3')) +
-  facet_wrap(~Temp_variability_trt)
-
-lc |> 
-  ggplot() +
-  geom_point(aes(x = ending_density, y = periphyton_mass_mg, col = as.factor(NaCl))) +
-  scale_color_manual(values = c('lightblue4', 'gold3')) +
-  facet_wrap(~Temp_variability_trt)
-
-
-lc |> 
-  ggplot() +
-  geom_point(aes(x = periphyton_mass_mg, y = Chl_ug.l, col = as.factor(NaCl))) +
-  scale_color_manual(values = c('lightblue4', 'gold3')) +
-  facet_wrap(~Temp_variability_trt)
-
-
-ggplot(lc) +
-  geom_boxplot(aes(x = Temp_variability_trt, y = `tadpole _survival`, group = Temp_variability_trt)) +
-  facet_wrap(~NaCl)
-
-ggplot(lc) +
-  geom_boxplot(aes(x = Temp_variability_trt, y = Chl_ug.l, group = Temp_variability_trt)) +
-  facet_wrap(~NaCl)
-
-ggplot(lc) +
-  geom_boxplot(aes(x = Temp_variability_trt, y = periphyton_mass_mg, group = Temp_variability_trt)) +
-  facet_wrap(~NaCl)
-
-
+# lc |> 
+#   ggplot() +
+#   geom_point(aes(x = ending_density, y = Chl_ug.l, col = as.factor(NaCl))) +
+#   scale_color_manual(values = c('lightblue4', 'gold3')) +
+#   facet_wrap(~Temp_variability_trt)
+# 
+# lc |> 
+#   ggplot() +
+#   geom_point(aes(x = ending_density, y = periphyton_mass_mg, col = as.factor(NaCl))) +
+#   scale_color_manual(values = c('lightblue4', 'gold3')) +
+#   facet_wrap(~Temp_variability_trt)
+# 
+# lc |> 
+#   ggplot() +
+#   geom_point(aes(x = periphyton_mass_mg, y = Chl_ug.l, col = as.factor(NaCl))) +
+#   scale_color_manual(values = c('lightblue4', 'gold3')) +
+#   facet_wrap(~Temp_variability_trt)
+# 
+# ggplot(lc) +
+#   geom_boxplot(aes(x = Temp_variability_trt, y = `tadpole _survival`, group = Temp_variability_trt)) +
+#   facet_wrap(~NaCl)
+# 
+# ggplot(lc) +
+#   geom_boxplot(aes(x = Temp_variability_trt, y = Chl_ug.l, group = Temp_variability_trt)) +
+#   facet_wrap(~NaCl)
+# 
+# ggplot(lc) +
+#   geom_boxplot(aes(x = Temp_variability_trt, y = periphyton_mass_mg, group = Temp_variability_trt)) +
+#   facet_wrap(~NaCl)
+# 
+# 

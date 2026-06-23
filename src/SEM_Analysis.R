@@ -13,6 +13,9 @@ library(lavaan)
 library(tidyverse)
 library(semPlot)
 
+# Loading custom plotting function
+source('src/functions/ggSEM.r')
+
 # 2. Load Datasets ----
 ########################### Load little chillaz mass data ###########################
 lc.mass = read_csv('Data/lilchillaz_mass_take downs.csv') |> 
@@ -121,8 +124,8 @@ semPaths(
   intercepts = FALSE,
   nodeLabels = lavaan::lavNames(fit)
 )
-
-dddlavaan::lavNames(fit)
+p.sem = gg_sem(fit) +
+  theme(legend.position = 'none'); p.sem
 
 # 6. Print Detailed Summary ----
 summary(fit, fit.measures = TRUE, standardized = TRUE, rsquare = TRUE)
