@@ -115,7 +115,30 @@ getETF <- function(mu, sd) {
   return(temps)
 }
 
-
+getETF <- function(mu, sd) {
+  
+  # Gaussian probability density
+  temps$weight <- dnorm(temps$temperature_C, mean = mu, sd = sd)
+  
+  # Scale relative to a reference SD (or just use raw density)
+  # optional: normalize to a fixed reference so widths compare nicely
+  ref_peak <- 0.15
+  temps$weight <- temps$weight / ref_peak
+  
+  # Plot bounds
+  temps$y_low  <- y_min
+  temps$y_high <- y_min + temps$weight * (y_max - y_min) 
+  
+  # Performance curve
+  temps$pred <- utpc_model(
+    temps$temperature_C,
+    T_opt = 30,
+    T_c = 35,
+    Y_opt = 1
+  )
+  
+  return(temps)
+}
 temps1 = getETF(mu, sigma)
 temps2 = getETF(mu, sigma2)
 

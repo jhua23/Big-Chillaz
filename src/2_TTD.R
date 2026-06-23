@@ -26,7 +26,7 @@ other_dat <- dat |>
 
 # Linear model
 ttd.medians = ttd.clean |> filter(TTD_Trt == 'NaCl') |> 
-  group_by(TTD_Temp_Trt, sdtemp, meantemp) %>%
+  group_by(Temp_Trt, TTD_Temp_Trt, sdtemp, meantemp) %>%
   summarise(TTD_0.75 = quantile(TTD_Hr, 0.75, na.rm = T),
             TTD_0.25 = quantile(TTD_Hr, 0.25, na.rm = T),
             TTD_Hr = median(TTD_Hr, na.rm = T))
