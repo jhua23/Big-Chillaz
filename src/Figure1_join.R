@@ -16,3 +16,4 @@ plot_grid(
 )
 
 ggsave('figures/Fig1_templots.png', width = 6.5, height = 5, dpi = 500)
+

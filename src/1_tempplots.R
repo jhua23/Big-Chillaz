@@ -149,11 +149,53 @@ temp_day = temp_final |>
   mutate(t16 = tempday - 16) |> 
   ungroup()
 
+temp_day <- temp_day |> 
+  mutate(
+    # Create more descriptive names
+    Trt_Label = case_when(
+      # Experiment 3 (LC)
+      Temp_Trt == "1H"  ~ "E3_H",
+      Temp_Trt == "1L"  ~ "E3_L",
+      # Experiment 2 (Remix)
+      Temp_Trt == "A5"  ~ "E2_E5",
+      Temp_Trt == "A8"  ~ "E2_E8",
+      Temp_Trt == "A12" ~ "E2_E12",
+      Temp_Trt == "A18" ~ "E2_E18",
+      Temp_Trt == "A24" ~ "E2_E24",
+      Temp_Trt == "B5"  ~ "E2_L5",
+      Temp_Trt == "B8"  ~ "E2_L8",
+      Temp_Trt == "B12" ~ "E2_L12",
+      Temp_Trt == "B18" ~ "E2_L18",
+      Temp_Trt == "B24" ~ "E2_L24",
+      Temp_Trt == "X12" ~ "E2_C12",
+      # Experiment 1 (OG)
+      Temp_Trt == "A"   ~ "E1_A",
+      Temp_Trt == "B"   ~ "E1_B",
+      Temp_Trt == "C"   ~ "E1_C",
+      Temp_Trt == "D"   ~ "E1_D",
+      Temp_Trt == "E"   ~ "E1_E",
+      Temp_Trt == "F"   ~ "E1_F"
+    )
+  ) |> 
+  # Set factor level order to keep them grouped by experiment in the tile plot
+  mutate(Trt_Label = factor(Trt_Label, levels = c(
+    # Experiment 1
+    "E1_A", "E1_B", "E1_C", "E1_D", "E1_E", "E1_F",
+    # Experiment 2
+    "E2_E5", "E2_E8", "E2_E12", "E2_E18", "E2_E24",
+    "E2_L5", "E2_L8", "E2_L12", "E2_L18", "E2_L24",
+    "E2_C12",
+    # Experiment 3
+    "E3_H", "E3_L")))
+
+
 max(temp_day$tempday)
 min(temp_day$tempday)
 
 p.tiles = ggplot(temp_day) +
-  geom_tile(aes(x = days, y = Temp_Trt, fill = tempday), col = 'black') +
+  geom_tile(aes(x = days, y = Trt_Label, fill = tempday), col = 'black') +
+  geom_hline(aes(yintercept = 2.5), linetype = 2) +
+  geom_hline(aes(yintercept = 13.5), linetype = 2) +
   scale_fill_gradientn(colours = color("BuRd")(20),name = 'Temp (°C)',
                        breaks = 5:25,
                        labels = function(x) ifelse(x %% 5 == 0, x, "")) +
@@ -161,13 +203,14 @@ p.tiles = ggplot(temp_day) +
   scale_x_continuous(limits = c(0,15.8), expand = c(0,0)) +
   ylab('Temperature Treatment') +
   xlab('Days in Microcosm') +
-  geom_text(data = distinct(temp_day, Temp_Trt, meantemp, sdtemp),
-            aes(x = 15.6, y = Temp_Trt, label = paste0(round(meantemp, 1),'(',round(sdtemp, 1),')')), hjust = 1, size = 2)  +
+  geom_text(data = distinct(temp_day, Trt_Label, meantemp, sdtemp),
+            aes(x = 15.6, y = Trt_Label, label = paste0(round(meantemp, 1),'(',round(sdtemp, 1),')')), hjust = 1, size = 2)  +
   theme_bw(base_size = 9) +
-  theme(legend.position = 'bottom',
+  theme(axis.text.y = element_text(hjust = 0),
+        legend.position = 'bottom',
         legend.key.height = unit(0.2,'cm'),
         legend.title = element_text(size = 7),
-        legend.text = element_text(size = 7))
+        legend.text = element_text(size = 7)); p.tiles
 
 ggsave(plot = p.tiles, 'figures/FigX_tempTiles.png', width = 3, height = 3, dpi = 500)
 
