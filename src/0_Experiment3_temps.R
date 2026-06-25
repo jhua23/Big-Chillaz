@@ -1,21 +1,16 @@
-# For Experiment 3, on April 3, 2025, we generated two temperature regimes that
-# differ in temperature Temp_Trtiability (Low Temp_Trtiability:  2.6°C; High Temp_Trtiability:
-# 4.1°C and share an average nominal temperature of 16°C
-# (Figure 1). Chorus Frogs were reared in these temperature regimes for eight
-# days followed by room temperature (nominal: 21.5°C) until reaching the
-# free-swimming tadpole stage (Gosner 25). Chorus Frog in the high Temp_Trtiability
+# For Experiment 3, on April 3, 2025, we generated two temperature regimes
 # treatments reached Gosner 25 on April 14, 2025. Animals from the remaining
 # treatments reached Gosner 25 on April 17, 2025.
 
 # Read in logger data 
-lil.temp.high = read_csv('Data/RawLoggerData/ChorusFrogHighVarabilityTemp_Pool_13Apr25.csv') |> 
+lil.temp.high = read_csv('Data/RawLoggerData/Experiment3/ChorusFrogHighVarabilityTemp_Pool_13Apr25.csv') |> 
   rename(date_time = 2, temp = 3) |> 
   select(date_time, temp) |> 
   mutate(date_time = mdy_hm(date_time, tz = "America/Chicago")) |> 
   mutate(Temp_Trt = '1H') |> 
   slice(-(1:5))
 
-lil.temp.low = read_csv('Data/RawLoggerData/ChorusFrogLowVarabilityTemp_Pool_13Apr25.csv') |> 
+lil.temp.low = read_csv('Data/RawLoggerData/Experiment3/ChorusFrogLowVarabilityTemp_Pool_13Apr25.csv') |> 
   rename(date_time = 2, temp = 3) |> 
   select(date_time, temp) |> 
   mutate(date_time = mdy_hm(date_time, tz = "America/Chicago")) |> 
