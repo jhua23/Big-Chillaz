@@ -39,9 +39,6 @@ params <- tibble(
   sigma = c(0.118,0.168,0.118,0.168,0.140,0.168,0.140,0.168,0.118,0.168,0.168))
 
 fill_times <- seq(from = as.POSIXct('2026-04-23 13:09:00'), by = "5 mins", length.out = 1728)
-#Add in 3 days  to 18 and 24
-time_seq.24 <- seq(from = as.POSIXct('2026-04-23 13:09:00'), by = "5 mins", length.out = 864)
-"2026-04-26 13:04:00"
 
 fill_df <- params %>%
   mutate(data = purrr::pmap(
@@ -55,11 +52,11 @@ fill_df <- params %>%
   )) %>%
   tidyr::unnest(data) |> 
   select(date_time, Temp, Temp_Trt) |> 
+  # remove days from four treatments
   filter(
     Temp_Trt %in% c("A18","B18","A24","B24") &
       date_time <= as.POSIXct("2026-04-26 13:04:00") |
-      !(Temp_Trt %in% c("A18","B18","A24","B24"))
-  )
+      !(Temp_Trt %in% c("A18","B18","A24","B24")))
 
 # Check mean and sd
 fill_df |> group_by(Temp_Trt) |> 
