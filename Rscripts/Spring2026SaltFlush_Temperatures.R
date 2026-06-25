@@ -13,12 +13,12 @@ fixhobo <- function(Data){
 }
 
 #Temperature Flux Temp Logger Data
-PoolA <- read.csv('Data/RawLoggerData/PoolA.csv')
-PoolB <- read.csv('Data/RawLoggerData/PoolB.csv')
-PoolC <- read.csv('Data/RawLoggerData/PoolC.csv')
-PoolD <- read.csv('Data/RawLoggerData/PoolD.csv')
-PoolE <- read.csv('Data/RawLoggerData/PoolE.csv')
-PoolF <- read.csv('Data/RawLoggerData/PoolF.csv')
+PoolA <- read.csv('Data/RawLoggerData/Experiment1/PoolA.csv')
+PoolB <- read.csv('Data/RawLoggerData/Experiment1/PoolB.csv')
+PoolC <- read.csv('Data/RawLoggerData/Experiment1/PoolC.csv')
+PoolD <- read.csv('Data/RawLoggerData/Experiment1/PoolD.csv')
+PoolE <- read.csv('Data/RawLoggerData/Experiment1/PoolE.csv')
+PoolF <- read.csv('Data/RawLoggerData/Experiment1/PoolF.csv')
 
 PoolA <- fixhobo(PoolA)
 PoolB <- fixhobo(PoolB)

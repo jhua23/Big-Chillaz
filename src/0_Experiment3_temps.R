@@ -7,46 +7,59 @@
 # treatments reached Gosner 25 on April 14, 2025. Animals from the remaining
 # treatments reached Gosner 25 on April 17, 2025.
 
-# Why does the logger end on April 13? 
+# Read in logger data 
 lil.temp.high = read_csv('Data/RawLoggerData/ChorusFrogHighVarabilityTemp_Pool_13Apr25.csv') |> 
-  rename(date.time = 2, temp = 3) |> 
-  select(date.time, temp) |> 
-  mutate(date.time = mdy_hm(date.time, tz = "America/Chicago")) |> 
+  rename(date_time = 2, temp = 3) |> 
+  select(date_time, temp) |> 
+  mutate(date_time = mdy_hm(date_time, tz = "America/Chicago")) |> 
   mutate(Temp_Trt = '1H') |> 
   slice(-(1:5))
 
 lil.temp.low = read_csv('Data/RawLoggerData/ChorusFrogLowVarabilityTemp_Pool_13Apr25.csv') |> 
-  rename(date.time = 2, temp = 3) |> 
-  select(date.time, temp) |> 
-  mutate(date.time = mdy_hm(date.time, tz = "America/Chicago")) |> 
+  rename(date_time = 2, temp = 3) |> 
+  select(date_time, temp) |> 
+  mutate(date_time = mdy_hm(date_time, tz = "America/Chicago")) |> 
   mutate(Temp_Trt = '1L') |> 
   slice(-(1:5))
 
+
 ##### remove bad pocket data before April 11, extend times #####
 lil.temp.high.fill <- lil.temp.high |> 
-  filter(date.time < as.POSIXct("2025-04-11 12:03:00")) |> 
-  bind_rows(tibble(
-  date.time = seq(
-    from = as.POSIXct("2025-04-11 12:03:00") + lubridate::minutes(5),
-    to = as.POSIXct("2025-04-14 12:03:00"), by = "5 min"),
-  temp = 21.5, Temp_Trt = "1H"))
+  filter(date_time < as.POSIXct("2025-04-11 12:03:00")) |> 
+  bind_rows(
+    tibble(
+      date_time = seq(
+        from = as.POSIXct("2025-04-11 12:03:00") + lubridate::minutes(5),
+        to = as.POSIXct("2025-04-14 12:03:00"), by = "5 min"),
+      temp = rnorm(
+        n = length(seq(
+          from = as.POSIXct("2025-04-11 12:03:00") + lubridate::minutes(5),
+          to = as.POSIXct("2025-04-14 12:03:00"), by = "5 min")),
+        mean = 19.8, sd = 0.168),
+      Temp_Trt = "1H"))
 
 lil.temp.low.fill <- lil.temp.low |> 
-  filter(date.time < as.POSIXct("2025-04-11 12:03:00")) |> 
-  bind_rows(tibble(
-    date.time = seq(
-      from = as.POSIXct("2025-04-11 12:03:00") + lubridate::minutes(5),
-      to = as.POSIXct("2025-04-17 12:03:00"), by = "5 min"),
-    temp = 21.5, Temp_Trt = "1L"))
+  filter(date_time < as.POSIXct("2025-04-11 12:03:00")) |> 
+  bind_rows(
+    tibble(
+      date_time = seq(
+        from = as.POSIXct("2025-04-11 12:03:00") + lubridate::minutes(5),
+        to = as.POSIXct("2025-04-17 12:03:00"), by = "5 min"),
+      temp = rnorm(
+        n = length(seq(
+          from = as.POSIXct("2025-04-11 12:03:00") + lubridate::minutes(5),
+          to = as.POSIXct("2025-04-17 12:03:00"), by = "5 min")),
+        mean = 19.8, sd = 0.168),
+      Temp_Trt = "1L"))
 
 # Join the two datasets 
-lil.temp = lil.temp.high.fill |> bind_rows(lil.temp.low.fill) |> 
-  mutate(study = 'LC') |> 
-  rename(Date.Time = date.time, 
+Exp3_temps = lil.temp.high.fill |> bind_rows(lil.temp.low.fill) |> 
+  mutate(study = 'microcosm') |> 
+  rename(date_time = date_time, 
          Temp = temp)
 
-ggplot(lil.temp) +
-  geom_path(aes(x = Date.Time, y = Temp, col = Temp_Trt)) +
+ggplot(Exp3_temps) +
+  geom_path(aes(x = date_time, y = Temp, col = Temp_Trt)) +
   geom_vline(aes(xintercept = as.POSIXct('2025-04-11 12:00'))) +
   geom_vline(aes(xintercept = as.POSIXct('2025-04-14 12:00')), linetype = 2) +
   geom_vline(aes(xintercept = as.POSIXct('2025-04-17 12:00')), linetype = 2) +
@@ -59,9 +72,11 @@ ggplot(lil.temp) +
   xlab('2025')
 
 ##### calculate mean temp and SD #####
-lil.temp |> 
-  # filter(date.time < as.POSIXct('2025-04-11 12:00')) |> 
+Exp3_temps |> 
+  # filter(date_time < as.POSIXct('2025-04-11 12:00')) |> 
   group_by(Temp_Trt) |> 
   summarise(meantemp = mean(Temp, na.rm = T),
             sdtemp = sd(Temp, na.rm = T))
 
+##### Do the same for Experiment 1 temperatures #####
+write_csv(Exp3_temps, 'Data/TemperatureTreatment_Exp3.csv')
