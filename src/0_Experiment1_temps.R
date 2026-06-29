@@ -1,13 +1,15 @@
 library(tidyverse)
 library(purrr)
 library(nls2)
-source('src/functions/fitRecovery.R')
+source('src/functions/fitRecovery_Exp1.R')
 
 # data files from room loggers
 loggerfiles = list.files('Data/RawLoggerData/Experiment1/', pattern = '.csv',full.names = TRUE)
 # Read in timeline file
 timeline = read_csv('Data/RawLoggerData/Logger_Timeline.csv', skip = 1) |> 
-  filter(Experiment == 'Experiment 1')
+  filter(Experiment == 'Experiment 1') |> 
+  mutate(across(where(is.POSIXct),
+      ~ force_tz(.x, tzone = "America/Chicago")))
 
 # read files 
 logger.list <- lapply(loggerfiles, readr::read_csv)
@@ -21,7 +23,7 @@ logger.clean <- lapply(seq_along(logger.list), function(i) {
       Temp = 2
     ) %>%
     mutate(
-      date_time = mdy_hm(date_time),
+      date_time = mdy_hm(date_time, tz = "America/Chicago"),
       Temp_Trt = names[i]
     ) %>%
     filter(!is.na(Temp)) 
@@ -104,5 +106,10 @@ Exp1_temps <- logger.df |> bind_rows(logger.extended, fill_df) |>
 
 ggplot(Exp1_temps) +
   geom_path(aes(x = date_time, y = Temp, col = Temp_Trt))
+
+
+ggplot(Exp1_temps) +
+  geom_path(aes(x = date_time, y = Temp, col = Temp_Trt)) + 
+  xlim(as.POSIXct('2026-04-07'),as.POSIXct('2026-04-11'))
 
 write_csv(Exp1_temps, 'Data/TemperatureTreatment_Exp1.csv')

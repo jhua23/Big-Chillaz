@@ -1,13 +1,15 @@
 library(tidyverse)
 library(purrr)
 library(nls2)
-source('src/functions/fitRecovery.R')
+source('src/functions/fitRecovery_Exp2.R')
 
 # Read in data files from room loggers
 loggerfiles = list.files('Data/RawLoggerData/Experiment2/', pattern = '.csv',full.names = TRUE)
 # Read in timeline file
 timeline = read_csv('Data/RawLoggerData/Logger_Timeline.csv', skip = 1) |> 
-  filter(Experiment == 'Experiment 2')
+  filter(Experiment == 'Experiment 2') |> 
+  mutate(across(where(is.POSIXct),
+                ~ force_tz(.x, tzone = "America/Chicago")))
 
 # read files 
 logger.list <- lapply(loggerfiles, readr::read_csv)[1:11]
@@ -21,7 +23,7 @@ logger.clean <- lapply(seq_along(logger.list), function(i) {
       Temp = 2
     ) %>%
     mutate(
-      date_time = mdy_hm(date_time),
+      date_time = mdy_hm(date_time, tz = "America/Chicago"),
       Temp_Trt = names[i]
     ) %>%
     filter(!is.na(Temp)) 
@@ -31,10 +33,25 @@ logger.clean <- lapply(seq_along(logger.list), function(i) {
 logger.df = bind_rows(logger.clean) |>
   left_join(timeline |> select(2:6)) |> 
   filter(date_time >= Temp_pool_start) |> 
-  filter(date_time <= Ramp_up_end)
+  filter(date_time <= Temp_pool_end)
 
 ggplot(logger.df) +
-  geom_path(aes(x = date_time, y = Temp, col = Temp_Trt, group = Temp_Trt))
+  geom_path(aes(x = date_time, y = Temp, col = Temp_Trt, group = Temp_Trt))  +
+  geom_hline(aes(yintercept = 17.2))
+
+### Fit k, we need this for warming 
+temp.change = logger.df |> 
+  filter(date_time >= as.POSIXct('2026-04-20 13:30:00') &
+           date_time <= as.POSIXct('2026-04-20 19:00:00'))
+
+df_fit <- temp.change %>%
+  filter(Temp_Trt == "B24") %>%
+  mutate(
+    t = as.numeric(difftime(date_time, first(date_time), units = "secs")),
+    log_delta = log(22.5 - Temp))
+fit <- lm(log_delta ~ t, data = df_fit)
+usek <- -coef(fit)[2]
+
 
 # Get parameters for room temperature
 # logger  mean    sd
@@ -51,17 +68,13 @@ params <- tibble(
 
 # Ramp temps
 logger.ramp = logger.df |> 
-  filter(date_time >= Ramp_up_start) |> 
-  filter(date_time <= Ramp_up_end) |> 
+  filter(date_time == Temp_pool_end) |> 
   left_join(params)
-
-ggplot(logger.ramp) +
-  geom_path(aes(x = date_time, y = Temp, col = Temp_Trt, group = Temp_Trt))
 
 # Fit temp ramp up to room temp (source function)
 logger.extended <- logger.ramp %>%
   group_split(Temp_Trt) %>%
-  map_dfr(extend_to_mu)
+  purrr::map_dfr(~ extend_to_mu_withk(.x, k = usek))
 
 ggplot(logger.extended) +
   geom_path(aes(x = date_time, y = Temp, col = Temp_Trt, group = Temp_Trt))
