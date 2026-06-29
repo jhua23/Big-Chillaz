@@ -41,8 +41,10 @@ ggplot(logger.df) +
 
 ### Fit k, we need this for warming 
 temp.change = logger.df |> 
-  filter(date_time >= as.POSIXct('2026-04-20 13:30:00') &
-           date_time <= as.POSIXct('2026-04-20 19:00:00'))
+  filter(date_time >= as.POSIXct('2026-04-20 13:30:00', tz = 'America/Chicago') &
+           date_time <= as.POSIXct('2026-04-20 19:00:00', tz = 'America/Chicago'))
+ggplot(temp.change) +
+  geom_path(aes(x = date_time, y = Temp, col = Temp_Trt))
 
 df_fit <- temp.change %>%
   filter(Temp_Trt == "B24") %>%
