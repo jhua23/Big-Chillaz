@@ -94,7 +94,7 @@ ggplot(temp_final) +
   scale_colour_gradientn(colours = c("#fcbba1", "#fc9272", "#fb6a4a", "#de2d26", "#a50f15","#421401"), 
                          limits = c(2,7.6)) +
   # ylim(4.8, 25) +
-  scale_x_continuous(breaks = c(0,5,10)) +
+  scale_x_continuous(breaks = seq(0,15,by = 2)) +
   geom_text(data = ann_df,
     aes(x = 14, y = 5, label = label),
     hjust = 1, vjust = 0, size = 2) +

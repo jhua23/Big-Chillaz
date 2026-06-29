@@ -165,10 +165,10 @@ p.rate = ggplot() +
   geom_point(aes(x = mu, y = E_f_T_1), fill = "#81a2c9", size = 3, shape = 21) + 
   geom_point(aes(x = mu, y = E_f_T_2), fill = "#586f8a", size = 3, shape = 21) + 
   
-  annotate("text", x = 15, y = 0.05, label = "f(mean T)", vjust = 1.4, color = "red2") + 
+  annotate("text", x = 15, y = 0.05, label = "f(mean T)", vjust = 1.4, color = "red2", size = 3) + 
   # annotate("text", x = 3, y = f_mean_temp, label = "f(mean T)", vjust = 1.4, color = "red2") + 
-  annotate("text", x = 3, y = E_f_T_1, label = "E[f(T)]", vjust = 1.4, color = "#81a2c9") + 
-  annotate("text", x = 3, y = E_f_T_2, label = "E[f(T)]", vjust = -0.8, color = "#586f8a") + 
+  annotate("text", x = 3, y = E_f_T_1, label = "E[f(T)]", vjust = 1.4, color = "#81a2c9", size = 3) + 
+  annotate("text", x = 3, y = E_f_T_2, label = "E[f(T)]", vjust = -0.8, color = "#586f8a", size = 3) + 
   
   scale_y_continuous(breaks = c(0,1)) +
   ylab('Performance') +

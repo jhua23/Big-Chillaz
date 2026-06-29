@@ -2,7 +2,7 @@ library(tidyverse)
 library(lubridate)
 library(slider)
 
-met <- read_csv("data/meteorlogy/ntl20_v13.csv")
+met <- read_csv("data/meteorology/ntl20_v13.csv")
 
 # restrict to spring
 met_spring <- met %>%

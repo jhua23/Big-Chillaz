@@ -3,7 +3,7 @@ library(cowplot)
 
 source('src/2_TTD.R') # get p.ttd
 source('src/2_survival.R') # get p.hazard
-source('src/2_tempplots.R') # get p.tiles 
+source('src/2_mass.R') # get p.tiles 
 source('src/functions/facet_theme_nice.R')
 
 plot_grid(
