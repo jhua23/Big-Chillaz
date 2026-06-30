@@ -25,7 +25,7 @@ temp_final <- temp.exp1 |>
   mutate(sdtemp = sd(Temp, na.rm = T), meantemp = mean(Temp, na.rm = T)) |> 
   mutate(days_since_start = as.numeric(date_time - min(date_time),
                                        units = "days")) |>
-  mutate(Temp_Trt = factor(Temp_Trt, levels = c("1H", "1L", "A5", "A8", "A12", "A18", "A24","X12",
+  mutate(Temp_Trt = factor(Temp_Trt, levels = c("3H", "3L", "A5", "A8", "A12", "A18", "A24","X12",
                                                   "B5", "B8", "B12", "B18", "B24", 
                                                 "A", "B", "C", "D", "E", "F"))) |> 
   # mutate(Temp_Trt_label = paste0(Temp_Trt,', ', round(sdtemp,1))) |> 
@@ -33,8 +33,8 @@ temp_final <- temp.exp1 |>
     # Create more descriptive names
     Trt_Label = case_when(
       # Experiment 3 (LC)
-      Temp_Trt == "1H"  ~ "E3_H",
-      Temp_Trt == "1L"  ~ "E3_L",
+      Temp_Trt == "3H"  ~ "E3_H",
+      Temp_Trt == "3L"  ~ "E3_L",
       # Experiment 2 (Remix)
       Temp_Trt == "A5"  ~ "E2_B5",
       Temp_Trt == "A8"  ~ "E2_B8",
@@ -120,8 +120,8 @@ temp_day <- temp_day |>
     # Create more descriptive names
     Trt_Label = case_when(
       # Experiment 3 (LC)
-      Temp_Trt == "1H"  ~ "E3_H",
-      Temp_Trt == "1L"  ~ "E3_L",
+      Temp_Trt == "3H"  ~ "E3_H",
+      Temp_Trt == "3L"  ~ "E3_L",
       # Experiment 2 (Remix)
       Temp_Trt == "A5"  ~ "E2_B5",
       Temp_Trt == "A8"  ~ "E2_B8",
@@ -170,7 +170,7 @@ p.tiles = ggplot(temp_day) +
   ylab('Temperature Treatment') +
   xlab('Days in Microcosm') +
   geom_text(data = distinct(temp_day, Trt_Label, meantemp, sdtemp),
-            aes(x = 15.6, y = Trt_Label, label = paste0(round(meantemp, 1),'(',round(sdtemp, 1),')')), hjust = 1, size = 2)  +
+            aes(x = 15.4, y = Trt_Label, label = paste0(round(meantemp, 1),'(',round(sdtemp, 1),')')), hjust = 1, size = 2)  +
   theme_bw(base_size = 9) +
   theme(axis.text.y = element_text(hjust = 0),
         legend.position = 'bottom',
