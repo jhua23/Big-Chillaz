@@ -73,3 +73,48 @@ extend_to_mu <- function(df, step = 5) {
   
   df
 }
+
+# ================================================================
+# estimate_k()
+#
+# Purpose:
+#   Estimate the exponential relaxation constant (k) describing
+#   how quickly temperature approaches equilibrium (mu).
+#
+# Model:
+#   dT/dt = k (mu - T)
+#
+# Rearranged:
+#   log(mu - T) = -k*t + C
+#
+# Inputs:
+#   df : data.frame with columns:
+#          - date_time
+#          - Temp
+#          - mu
+#
+# Returns:
+#   Numeric value of k
+# ================================================================
+
+estimate_k <- function(df) {
+  
+  df <- df %>% arrange(date_time)
+  
+  tail_n <- min(100, nrow(df))
+  df_tail <- tail(df, tail_n)
+  
+  df_tail <- df_tail %>%
+    mutate(
+      delta = pmax(mu - Temp, 1e-6),
+      log_delta = log(delta)
+    )
+  
+  fit <- lm(log_delta ~ as.numeric(date_time), data = df_tail)
+  
+  k <- -coef(fit)[2]
+  
+  if (is.na(k) || k <= 0) return(NA_real_)
+  
+  return(k)
+}

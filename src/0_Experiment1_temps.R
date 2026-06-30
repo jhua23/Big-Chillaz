@@ -65,6 +65,11 @@ logger.extended <- logger.ramp %>%
   group_split(Temp_Trt) %>%
   map_dfr(extend_to_mu)
 
+# Estimate k value, needed 
+exp1_k = logger.ramp %>%
+  group_by(Temp_Trt) %>%
+  summarise(k = estimate_k(cur_data()))
+
 ggplot(logger.extended) +
   geom_path(aes(x = date_time, y = Temp, col = Temp_Trt, group = Temp_Trt))
 

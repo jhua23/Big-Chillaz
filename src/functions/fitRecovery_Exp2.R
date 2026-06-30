@@ -77,3 +77,37 @@ extend_to_mu_withk <- function(df, k, step = 5, tol = 0.1) {
   
   df
 }
+
+
+
+extend_back_to_mu_withk <- function(df, mu, k, step = 5, tol = 0.1) {
+  
+  df <- df %>% arrange(date_time)
+  
+  step_sec <- step * 60
+  
+  repeat {
+    
+    first_row <- df %>% slice_head(n = 1)
+    
+    new_time <- first_row$date_time - lubridate::minutes(step)
+    
+    # ✔ stable backward reconstruction
+    new_temp <- mu + (first_row$Temp - mu) * exp(-k * step_sec)
+    
+    new_row <- tibble(
+      date_time = new_time,
+      Temp = new_temp,
+      Temp_Trt = first_row$Temp_Trt
+    )
+    
+    df <- bind_rows(new_row, df)
+    
+    # stop condition
+    if (abs(mu - new_temp) <= tol) break
+    
+    if (nrow(df) > 5000) break
+  }
+  
+  df
+}
