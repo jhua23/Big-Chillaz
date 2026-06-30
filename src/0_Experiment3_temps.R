@@ -115,6 +115,10 @@ fill_df |> group_by(Temp_Trt) |>
 Exp3_temps <- logger.df |> bind_rows(logger.extended, fill_df) |> 
   mutate(study = 'microcosm')
 
+# Check mean and sd
+Exp3_temps |> group_by(Temp_Trt) |> 
+  summarise(mean = mean(Temp), sd = sd(Temp))
+
 ggplot(Exp3_temps) +
   geom_path(aes(x = date_time, y = Temp, col = Temp_Trt)) +
   facet_wrap(~Temp_Trt)
