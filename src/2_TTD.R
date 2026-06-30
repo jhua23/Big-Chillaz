@@ -31,9 +31,13 @@ ttd.medians = ttd.clean |> filter(TTD_Trt == 'NaCl') |>
             TTD_0.25 = quantile(TTD_Hr, 0.25, na.rm = T),
             TTD_Hr = median(TTD_Hr, na.rm = T))
 
-lm_df <- ttd.medians |> 
-  group_by(TTD_Temp_Trt) |> 
-  do(tidy(lm(TTD_Hr ~ sdtemp, data = .))) %>%
+lm_df <- ttd.medians %>% 
+  group_by(TTD_Temp_Trt) %>% 
+  group_modify(~{
+    model <- lm(TTD_Hr ~ sdtemp, data = .x)
+    bind_cols(
+      broom::tidy(model),
+      broom::glance(model) %>% select(r.squared))}) %>% 
   ungroup()
 
 sig_df <- lm_df %>%
@@ -45,16 +49,7 @@ sig_df <- lm_df %>%
 p.ttd = ggplot(ttd.clean |> filter(TTD_Trt == 'NaCl')) +
   geom_smooth(data = subset(ttd.medians, TTD_Temp_Trt %in% sig_df$TTD_Temp_Trt), 
               aes(x = sdtemp, y = TTD_Hr), method = 'lm', color = 'black', linetype = 2, linewidth = 0.3) +
-  # # Grey line = regression from the other facet
-  # geom_smooth(data = other_dat,
-  #             aes(x = sdtemp, y = TTD_Hr, group = 1),
-  #             method = "lm", se = FALSE, color = "grey60", linetype = 2, linewidth = 0.3) +
-  # # Black line = regression from current facet
-  # geom_smooth(aes(x = sdtemp, y = TTD_Hr), 
-  #             method = "lm", se = FALSE, color = 'black', linewidth = 0.8) +
   scale_fill_met_c('Homer1', direction = -1) +
-  # geom_boxplot(aes(x = sdtemp, y = TTD_Hr, group = meantemp, color = meantemp), 
-  #              outlier.colour = 'white') +
   geom_jitter(aes(x = sdtemp, y = TTD_Hr, fill = meantemp), width = 0.05, # all points 
               size = 0.8, shape = 21, alpha = 0.7, stroke = 0.2) +
   geom_segment(data = ttd.medians, aes(x = sdtemp, xend = sdtemp, y = TTD_0.25, yend = TTD_0.75), color = 'black') + # 25th to 75th percentile

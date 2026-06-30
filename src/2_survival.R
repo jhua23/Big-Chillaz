@@ -75,10 +75,16 @@ coef_long = trt_rate |> left_join(coef_df) |>
   mutate(TTD_Temp_Trt = readr::parse_number(name))
 
 # Linear model
-lm_df <- coef_long %>%
-  group_by(TTD_Temp_Trt) %>%
-  do(tidy(lm(value ~ sdtemp, data = .))) %>%
+lm_df <- coef_long %>% 
+  group_by(TTD_Temp_Trt) %>% 
+  group_modify(~{
+    model <- lm(value ~ sdtemp, data = .x)
+    bind_cols(
+      broom::tidy(model),
+      broom::glance(model) %>% select(r.squared))}) %>% 
   ungroup()
+
+
 sig_df <- lm_df %>%
   filter(term == "sdtemp") %>%
   filter(p.value < 0.05)
