@@ -112,7 +112,7 @@ ggsave('figures/FigS_tempprofiles.png', width = 6.5, height = 4, dpi = 500)
 
 ######## Daily temperature tile plot ##############
 temp_day = temp_final |> 
-  mutate(days = floor(days_since_start)) |> 
+  mutate(days = floor(days_since_start) + 1) |> 
   group_by(Temp_Trt, days, meantemp, sdtemp) |> 
   summarise(tempday = mean(Temp)) |> 
   ungroup()
@@ -168,11 +168,11 @@ p.tiles = ggplot(temp_day) +
                        breaks = 5:25,
                        labels = function(x) ifelse(x %% 5 == 0, x, "")) +
   scale_y_discrete(limits = rev) +
-  scale_x_continuous(limits = c(0,15.8), expand = c(0,0)) +
+  scale_x_continuous(limits = c(0,16.8), expand = c(0,0)) +
   ylab('Temperature Treatment') +
   xlab('Days in Microcosm') +
   geom_text(data = distinct(temp_day, Trt_Label, meantemp, sdtemp),
-            aes(x = 15.4, y = Trt_Label, label = paste0(round(meantemp, 1),'(',round(sdtemp, 1),')')), hjust = 1, size = 2)  +
+            aes(x = 16.6, y = Trt_Label, label = paste0(round(meantemp, 1),'(',round(sdtemp, 1),')')), hjust = 1, size = 2)  +
   theme_bw(base_size = 9) +
   theme(axis.text.y = element_text(hjust = 0),
         legend.position = 'bottom',
