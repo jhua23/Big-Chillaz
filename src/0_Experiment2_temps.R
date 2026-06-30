@@ -122,3 +122,4 @@ ggplot(Exp2_temps) +
   facet_wrap(~Temp_Trt)
 
 write_csv(Exp2_temps, 'Data/TemperatureTreatment_Exp2.csv')
+saveRDS(Exp2_temps, "Data/TemperatureTreatment_Exp2.rds")

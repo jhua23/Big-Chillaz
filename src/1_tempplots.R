@@ -9,12 +9,15 @@ source('src/functions/ratefunction.r')
 
 # Load temperature data for experiments
 temp.exp1 = read_csv('Data/TemperatureTreatment_Exp1.csv') |> 
+  mutate(date_time = as.POSIXct(date_time, tz = "America/Chicago")) |> 
   mutate(days_since_start = as.numeric(date_time - min(date_time),
                                        units = "days")) 
 temp.exp2 = read_csv('Data/TemperatureTreatment_Exp2.csv') |> 
+  mutate(date_time = as.POSIXct(date_time, tz = "America/Chicago")) |> 
   mutate(days_since_start = as.numeric(date_time - min(date_time),
                                        units = "days")) 
 temp.exp3 = read_csv('Data/TemperatureTreatment_Exp3.csv') |> 
+  mutate(date_time = as.POSIXct(date_time, tz = "America/Chicago")) |> 
   mutate(days_since_start = as.numeric(date_time - min(date_time),
                                        units = "days")) 
 
@@ -112,7 +115,6 @@ temp_day = temp_final |>
   mutate(days = floor(days_since_start)) |> 
   group_by(Temp_Trt, days, meantemp, sdtemp) |> 
   summarise(tempday = mean(Temp)) |> 
-  mutate(t16 = tempday - 16) |> 
   ungroup()
 
 temp_day <- temp_day |> 

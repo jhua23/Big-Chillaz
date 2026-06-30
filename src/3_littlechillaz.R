@@ -1,4 +1,5 @@
 source('src/SEM_Analysis.R')
+source('src/functions/facet_theme_nice.R')
 
 ########################### Load little chillaz mass data ###########################
 lc.mass = read_csv('Data/lilchillaz_mass_take downs.csv') |> 
@@ -153,24 +154,6 @@ p.mass = ggplot(lc |> filter(Temp_variability_trt %in% c('High','Low'))) +
   theme_bw(base_size = 9); p.mass
 
 ################ Join plots ################
-facet_theme_nice <- 
-  theme(strip.background = element_rect(fill = "grey92", color = NA),
-        strip.text = element_text(size = 8, face = "bold",  margin = margin(t = 1, b = 1)),
-        panel.spacing = unit(1, "lines"),
-        panel.border = element_rect(color = "grey70", fill = NA, linewidth = 0.5),
-        panel.grid.major = element_line(color = "grey92", linewidth = 0.3),
-        panel.grid.minor = element_blank(),
-        panel.background = element_rect(fill = "grey98", color = NA),
-        plot.margin = margin(t = 5, r = 5, b = 5, l = 15))
-
-
-# (p.tadpole + theme(legend.position = 'none', axis.title.x = element_blank())) / 
-#   (p.periphyton + theme(axis.title.x = element_blank())) / 
-#   (p.chl + theme(legend.position = 'none', axis.title.x = element_blank())) /
-#   (p.mass + theme(legend.position = 'none')) +
-#   plot_layout(guides = 'collect') & facet_theme_nice
-
-
 top = plot_grid(
   p.tadpole + facet_theme_nice + theme(axis.title.x = element_blank(), legend.position = 'none'),
   p.periphyton + facet_theme_nice + theme(axis.title.x = element_blank(), legend.key.width = unit(0.3,'cm')),
