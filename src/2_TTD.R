@@ -44,8 +44,6 @@ sig_df <- lm_df %>%
   filter(term == "sdtemp") %>%
   filter(p.value < 0.05)
 
-
-
 p.ttd = ggplot(ttd.clean |> filter(TTD_Trt == 'NaCl')) +
   geom_smooth(data = subset(ttd.medians, TTD_Temp_Trt %in% sig_df$TTD_Temp_Trt), 
               aes(x = sdtemp, y = TTD_Hr), method = 'lm', color = 'black', linetype = 2, linewidth = 0.3) +
@@ -64,4 +62,32 @@ p.ttd = ggplot(ttd.clean |> filter(TTD_Trt == 'NaCl')) +
   theme_bw(base_size = 9); p.ttd
 
 ggsave(plot = p.ttd, 'figures/FigX_TTDvsSD.png', width = 6.5, height = 2.5, dpi = 500)
+
+########################### statistics ###########################
+
+# Do treatments differ in mean/median TTD
+ttd.salt.11 = ttd.clean |> filter(TTD_Trt == 'NaCl', TTD_Temp_Trt == 11) 
+ttd.salt.20 = ttd.clean |> filter(TTD_Trt == 'NaCl', TTD_Temp_Trt == 20) 
+
+# ANOVA
+summary(aov(TTD_Hr ~ Temp_Trt, data = ttd.salt.11))
+summary(aov(TTD_Hr ~ Temp_Trt, data = ttd.salt.20))
+
+# non parametric 
+kruskal.test(TTD_Hr ~ Temp_Trt, data = ttd.salt.11)
+kruskal.test(TTD_Hr ~ Temp_Trt, data = ttd.salt.20)
+
+# Pairwise differences
+pairwise.wilcox.test(ttd.salt.11$TTD_Hr, ttd.salt.11$Temp_Trt, p.adjust.method = "BH")
+pairwise.wilcox.test(ttd.salt.20$TTD_Hr, ttd.salt.20$Temp_Trt, p.adjust.method = "BH")
+
+
+res.20 <- pairwise.wilcox.test(ttd.salt.20$TTD_Hr, ttd.salt.20$Temp_Trt, p.adjust.method = "BH")
+sig.20 <- as.data.frame(as.table(res.20$p.value)) %>%
+  dplyr::filter(!is.na(Freq) & Freq < 0.05)
+
+res.11 <- pairwise.wilcox.test(ttd.salt.11$TTD_Hr, ttd.salt.11$Temp_Trt, p.adjust.method = "BH")
+sig.11 <- as.data.frame(as.table(res.11$p.value)) %>%
+  dplyr::filter(!is.na(Freq) & Freq < 0.05)
+
 

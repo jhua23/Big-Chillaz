@@ -1,8 +1,13 @@
+source('src/SEM_Analysis.R')
+
 ########################### Load little chillaz mass data ###########################
 lc.mass = read_csv('Data/lilchillaz_mass_take downs.csv') |> 
   rename(Bucket_location = bucket, date_mass = date) |> 
   mutate(Bucket_location = as.numeric(Bucket_location)) |> 
   mutate(mass_g = if_else(mass_g > 0.25, mass_g/10, mass_g))
+
+color_3H = '#C13639'
+color_3L = '#B3D5E7'
 
 ########################### Load little chillaz data ###########################
 lc = read_csv('Data/LilChillaz_Microcosms_Water_quality_Phyto_Periphyton_Tadpole.csv') |> 
@@ -45,8 +50,8 @@ p.chl = ggplot(lc) +
   geom_smooth(aes(x = day_since_start, y = Chl_ug.l, col = Temp_variability_trt,
                   group = Temp_variability_trt), se = FALSE) +
 
-  scale_color_manual(values = c('grey','#a6441e', 'lightblue3'), 'Treatment') +
-  scale_fill_manual(values = c('grey','#a6441e', 'lightblue3'), 'Treatment') +
+  scale_color_manual(values = c('grey',color_3H, color_3L), 'Treatment') +
+  scale_fill_manual(values = c('grey',color_3H, color_3L), 'Treatment') +
   ylab('Chlorophyll-a (µg/L)') +
   xlab('Days in microcosm') + xlim(0,45) +
   facet_wrap(~NaCl,
@@ -80,8 +85,8 @@ p.tadpole = tadpole.mortality |>
                position = "identity", linewidth = 0.3) +
   geom_point(aes(x = day_since_start,
                  y = 100*ending_density/8, fill = Temp_variability_trt), shape = 21) +
-  scale_fill_manual(values = c('#a6441e', 'lightblue3'), name = 'Treatment') +
-  scale_color_manual(values = c('#a6441e', 'lightblue3'), name = 'Treatment') +
+  scale_fill_manual(values = c(color_3H, color_3L), name = 'Treatment') +
+  scale_color_manual(values = c(color_3H, color_3L), name = 'Treatment') +
   ylab('Tadpoles remaining (%)') +
   xlab('Days in microcosm') + xlim(0,45) +
   facet_wrap(~NaCl,
@@ -114,8 +119,8 @@ p.periphyton = periphyton.mass |>
                   position = "identity", linewidth = 0.3) +
   geom_point(aes(x = day_since_start,
                  y = periphyton_mass_mg, fill = Temp_variability_trt), shape = 21) +
-  scale_fill_manual(values = c('grey','#a6441e', 'lightblue3'), name = 'Treatment') +
-  scale_color_manual(values = c('#a6441e', 'lightblue3'), name = 'Treatment', guide = "none") +
+  scale_fill_manual(values = c('grey',color_3H, color_3L), name = 'Treatment') +
+  scale_color_manual(values = c(color_3H, color_3L), name = 'Treatment', guide = "none") +
   ylab('Periphyton mass (mg)') +
   xlab('Days in microcosm') + xlim(0,45) +
   facet_wrap(~NaCl,
@@ -139,8 +144,8 @@ p.mass = ggplot(lc |> filter(Temp_variability_trt %in% c('High','Low'))) +
                linewidth = 0.3) +
   geom_point(aes(x = day_since_start,
                  y = mass_g, fill = Temp_variability_trt), shape = 21) +
-  scale_fill_manual(values = c('#a6441e', 'lightblue3')) +
-  scale_color_manual(values = c('#a6441e', 'lightblue3')) +
+  scale_fill_manual(values = c(color_3H, color_3L)) +
+  scale_color_manual(values = c(color_3H, color_3L)) +
   ylab('Mass (g)') +
   xlab('Days in microcosm') + xlim(0,45) +
   facet_wrap(~NaCl,
