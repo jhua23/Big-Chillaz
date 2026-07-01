@@ -4,6 +4,7 @@ library(patchwork)
 library(lemon)
 library(khroma)
 
+source('src/functions/renameTreatments.R')
 source('src/functions/ratefunction.r')
 # All temperature data were previously manipulated using 0_Temperature scripts
 
@@ -31,44 +32,7 @@ temp_final <- temp.exp1 |>
   mutate(Temp_Trt = factor(Temp_Trt, levels = c("3H", "3L", "A5", "A8", "A12", "A18", "A24","X12",
                                                   "B5", "B8", "B12", "B18", "B24", 
                                                 "A", "B", "C", "D", "E", "F"))) |> 
-  # mutate(Temp_Trt_label = paste0(Temp_Trt,', ', round(sdtemp,1))) |> 
-  mutate(
-    # Create more descriptive names
-    Trt_Label = case_when(
-      # Experiment 3 (LC)
-      Temp_Trt == "3H"  ~ "E3_H",
-      Temp_Trt == "3L"  ~ "E3_L",
-      # Experiment 2 (Remix)
-      Temp_Trt == "A5"  ~ "E2_B5",
-      Temp_Trt == "A8"  ~ "E2_B8",
-      Temp_Trt == "A12" ~ "E2_B12",
-      Temp_Trt == "A18" ~ "E2_B18",
-      Temp_Trt == "A24" ~ "E2_B24",
-      Temp_Trt == "B5"  ~ "E2_D5",
-      Temp_Trt == "B8"  ~ "E2_D8",
-      Temp_Trt == "B12" ~ "E2_D12",
-      Temp_Trt == "B18" ~ "E2_D18",
-      Temp_Trt == "B24" ~ "E2_D24",
-      Temp_Trt == "X12" ~ "E2_C12",
-      # Experiment 1 (OG)
-      Temp_Trt == "A"   ~ "E1_A",
-      Temp_Trt == "B"   ~ "E1_B",
-      Temp_Trt == "C"   ~ "E1_C",
-      Temp_Trt == "D"   ~ "E1_D",
-      Temp_Trt == "E"   ~ "E1_E",
-      Temp_Trt == "F"   ~ "E1_F"
-    )
-  ) |> 
-  # Set factor level order to keep them grouped by experiment in the tile plot
-  mutate(Trt_Label = factor(Trt_Label, levels = c(
-    # Experiment 1
-    "E1_A", "E1_B", "E1_C", "E1_D", "E1_E", "E1_F",
-    # Experiment 2
-    "E2_B5", "E2_B8", "E2_B12", "E2_B18", "E2_B24",
-    "E2_D5", "E2_D8", "E2_D12", "E2_D18", "E2_D24",
-    "E2_C12",
-    # Experiment 3
-    "E3_H", "E3_L"))) |> 
+  label_treatments() |> 
   ungroup()
 
 # Add hypothetical performance 
@@ -118,44 +82,7 @@ temp_day = temp_final |>
   ungroup()
 
 temp_day <- temp_day |> 
-  mutate(
-    # Create more descriptive names
-    Trt_Label = case_when(
-      # Experiment 3 (LC)
-      Temp_Trt == "3H"  ~ "E3_H",
-      Temp_Trt == "3L"  ~ "E3_L",
-      # Experiment 2 (Remix)
-      Temp_Trt == "A5"  ~ "E2_B5",
-      Temp_Trt == "A8"  ~ "E2_B8",
-      Temp_Trt == "A12" ~ "E2_B12",
-      Temp_Trt == "A18" ~ "E2_B18",
-      Temp_Trt == "A24" ~ "E2_B24",
-      Temp_Trt == "B5"  ~ "E2_D5",
-      Temp_Trt == "B8"  ~ "E2_D8",
-      Temp_Trt == "B12" ~ "E2_D12",
-      Temp_Trt == "B18" ~ "E2_D18",
-      Temp_Trt == "B24" ~ "E2_D24",
-      Temp_Trt == "X12" ~ "E2_C12",
-      # Experiment 1 (OG)
-      Temp_Trt == "A"   ~ "E1_A",
-      Temp_Trt == "B"   ~ "E1_B",
-      Temp_Trt == "C"   ~ "E1_C",
-      Temp_Trt == "D"   ~ "E1_D",
-      Temp_Trt == "E"   ~ "E1_E",
-      Temp_Trt == "F"   ~ "E1_F"
-    )
-  ) |> 
-  # Set factor level order to keep them grouped by experiment in the tile plot
-  mutate(Trt_Label = factor(Trt_Label, levels = c(
-    # Experiment 1
-    "E1_A", "E1_B", "E1_C", "E1_D", "E1_E", "E1_F",
-    # Experiment 2
-    "E2_B5", "E2_B8", "E2_B12", "E2_B18", "E2_B24",
-    "E2_D5", "E2_D8", "E2_D12", "E2_D18", "E2_D24",
-    "E2_C12",
-    # Experiment 3
-    "E3_H", "E3_L")))
-
+  label_treatments()
 
 max(temp_day$tempday)
 min(temp_day$tempday)

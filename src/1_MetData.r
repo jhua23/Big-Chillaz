@@ -2,11 +2,21 @@ library(tidyverse)
 library(lubridate)
 library(slider)
 
-met <- read_csv("data/meteorology/ntl20_v13.csv")
+# met <- read_csv("data/meteorology/ntl20_v13.csv") |> mutate(mean = (max_air_temp_adjusted + min_air_temp_adjusted)/2)
+
+met <- read_csv("data/meteorology/ntl20_v13.csv") |> 
+  mutate(dailyrange = max_air_temp_adjusted - min_air_temp_adjusted) |> 
+  select(sampledate, avg_air_temp_adjusted, dailyrange)
+met.2024 = read_csv('Data/meteorology/4346456.csv') |> 
+  mutate(avg_air_temp_adjusted = (TMAX + TMIN)/2) |> 
+  mutate(dailyrange = TMAX - TMIN) |> 
+  select(sampledate = DATE, avg_air_temp_adjusted, TMIN)
+  
+met = met |> bind_rows(met.2024)
 
 # restrict to spring
 met_spring <- met %>%
-  filter(month(sampledate) %in% 3:6) %>%
+  filter(month(sampledate) %in% 3:4) %>%
   group_by(sampledate) %>%                      # daily mean first if sub-daily data
   summarize(temp = mean(max_air_temp_adjusted, na.rm = TRUE)) %>%
   ungroup() |> 
@@ -45,17 +55,9 @@ target2 %>% select(start, end, mean14, sd14) %>% slice(1:5)
 #### Capture targets #####
 temp1 = met_spring |> filter(sampledate >= target1$start[1] & sampledate <= target1$end[1]) %>%
   mutate(day = row_number())
-mean(temp1$temp)
-sd(temp1$temp)
 temp2 = met_spring |> filter(sampledate >= target2$start[1] & sampledate <= target2$end[1]) %>%
   mutate(day = row_number())
-
 realtemps = temp1 |> bind_rows(temp2)
-df_plot <- realtemps %>%
-  mutate(year = year(sampledate)) %>%
-  group_by(year) %>%
-  mutate(start_date = min(sampledate)) %>%
-  ungroup()
 
 ###
 df_plot <- realtemps %>%
@@ -72,7 +74,6 @@ df_stats <- df_plot %>%
     mean_temp = mean(temp, na.rm = TRUE),
     sd_temp = sd(temp, na.rm = TRUE)
   )
-
 
 p.met = ggplot(df_plot, aes(x = day, y = temp, group = label, color = label)) +
   # SD envelope as rectangle
@@ -111,4 +112,48 @@ p.met = ggplot(df_plot, aes(x = day, y = temp, group = label, color = label)) +
 ggsave(plot = p.met, 'figures/FigX_RealTemps.png', width = 3, height = 2.5, dpi = 500)
 
 
+################# Is spring variability increasing ####################
+
+# March/April mean temperatures are increasing 
+spring.met = met %>% 
+  filter(year(sampledate) > 1900) |>
+  filter(month(sampledate) %in% c(3,4)) %>%
+  group_by(year = year(sampledate)) %>%
+  arrange(sampledate) |> 
+  summarise(meantemp = mean(avg_air_temp_adjusted),
+            sd = sd(avg_air_temp_adjusted)) 
+
+p.spring.mean = ggplot(spring.met) + 
+  geom_smooth(aes(x = year, y = meantemp), method = 'lm', col = 'black') +
+  geom_point(aes(x = year, y = meantemp), shape = 21, fill = 'lightblue3') +
+  ylab('Mean March-April temperature (°C)') +
+  theme_bw(base_size = 9) +
+  theme(axis.title.x = element_blank()) +
+  facet_theme_nice 
+summary(lm(meantemp ~ year, data = aprilmet))
+
+
+# Daily standard deviation of temperature 
+dailySD = met |> 
+  group_by(doy = yday(sampledate)) |> 
+  summarise(sd = sd(avg_air_temp_adjusted, na.rm = T))
+
+p.dailySD = ggplot(dailySD) +
+  geom_point(data = dailySD.median, aes(x = doy, y = sd), shape = 21, fill = 'lightblue3') +
+  annotate("segment", x = 120, xend = 65, y = 6, yend = 7,
+    arrow = arrow(length = unit(0.25, "cm"))) +
+  scale_x_date(date_labels = "%b", date_breaks = "1 month") +
+  ylab('Daily temperature SD (°C)') +
+  theme_bw(base_size = 9) +
+  theme(axis.title.x = element_blank()) +
+  facet_theme_nice 
+
+plot_grid(
+  p.spring.mean,
+  p.dailySD,
+  ncol = 2,
+  labels = c("(a)", "(b)"),
+  label_size = 8
+)
+ggsave('figures/FigS_MadisonMet.png', width = 6.5, height = 2.5, dpi = 500)
 
