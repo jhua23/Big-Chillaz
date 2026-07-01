@@ -2,8 +2,6 @@ library(tidyverse)
 library(purrr)
 library(broom)
 
-ttd.clean
-table(ttd.clean$TTD_Trt, useNA = 'always')
 table(ttd.clean$TTD_Trt, useNA = 'always')
 
 ggplot(ttd.clean) +
