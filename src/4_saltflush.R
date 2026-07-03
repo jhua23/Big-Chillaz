@@ -1,3 +1,6 @@
+library(tidyverse)
+source('src/functions/facet_theme_nice.R')
+
 sf = read_csv('Data/Big ChillazOG_SaltFlush.csv') |> 
   mutate(death = if_else(Status == 1, Dead_Day, as.Date('2026-05-05'))) |> 
   left_join(trt_rate)

@@ -1,4 +1,4 @@
-
+library(broom)
 usecols = c('#364B9A',"#4064A9","#CAE5E7", "#DE402E", "#C22029")
 
 ####################### Egg mortality #######################
@@ -22,6 +22,25 @@ lm_df <- ttd.clean |> filter(TTD_Trt == 'Control') |>
   summarise(Mass_mg = median(Mass_mg, na.rm = T)) |> 
   do(tidy(lm(Mass_mg ~ sdtemp, data = .))) %>%
   ungroup()
+
+
+# interaction?
+ttd.clean |> filter(TTD_Trt == 'Control') |> 
+  group_by(TTD_Temp_Trt, meantemp, sdtemp) %>%
+  summarise(Mass_mg = median(Mass_mg, na.rm = T)) |> 
+  ungroup() |> 
+  group_by(TTD_Temp_Trt) |> 
+  do(tidy(lm(Mass_mg ~ sdtemp + meantemp, data = .))) %>%
+  ungroup()
+
+# Don't group by temperature
+ttd.clean |> filter(TTD_Trt == 'Control') |> 
+  group_by(TTD_Temp_Trt, meantemp, sdtemp) %>%
+  summarise(Mass_mg = median(Mass_mg, na.rm = T)) |> 
+  ungroup() |> 
+  do(tidy(lm(Mass_mg ~ meantemp + sdtemp + TTD_Temp_Trt, data = .))) %>%
+  ungroup()
+
 
 sig_df <- lm_df %>%
   filter(term == "sdtemp") %>%
