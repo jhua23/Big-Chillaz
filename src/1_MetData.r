@@ -1,6 +1,7 @@
 library(tidyverse)
 library(lubridate)
 library(slider)
+source('src/functions/facet_theme_nice.R')
 
 # met <- read_csv("data/meteorology/ntl20_v13.csv") |> mutate(mean = (max_air_temp_adjusted + min_air_temp_adjusted)/2)
 
@@ -18,12 +19,13 @@ met = met |> bind_rows(met.2024)
 met_spring <- met %>%
   filter(month(sampledate) %in% 3:4) %>%
   group_by(sampledate) %>%                      # daily mean first if sub-daily data
-  summarize(temp = mean(max_air_temp_adjusted, na.rm = TRUE)) %>%
+  summarize(temp = mean(avg_air_temp_adjusted, na.rm = TRUE)) %>%
   ungroup() |> 
   filter(year(sampledate) >= 1960)
 
 # rolling 14-day windows
 windows <- met_spring %>%
+  filter(yday(sampledate) > 80) |> 
   mutate(
     mean14 = slide_dbl(temp, mean, .before = 13, .complete = TRUE, na.rm = TRUE),
     sd14   = slide_dbl(temp, sd,   .before = 13, .complete = TRUE, na.rm = TRUE)
@@ -35,7 +37,7 @@ windows <- met_spring %>%
 ggplot(windows) +
   geom_histogram(aes(x = sd14), fill = 'gold', col = 'black', binwidth = 1)
 
-mu = 16.5
+mu = 15
 sigma1 = 3
 sigma2 = 6.5
 
@@ -130,7 +132,8 @@ p.spring.mean = ggplot(spring.met) +
   theme_bw(base_size = 9) +
   theme(axis.title.x = element_blank()) +
   facet_theme_nice 
-summary(lm(meantemp ~ year, data = aprilmet))
+
+summary(lm(meantemp ~ year, data = spring.met))
 
 
 # Daily standard deviation of temperature 
@@ -139,7 +142,7 @@ dailySD = met |>
   summarise(sd = sd(avg_air_temp_adjusted, na.rm = T))
 
 p.dailySD = ggplot(dailySD) +
-  geom_point(data = dailySD.median, aes(x = doy, y = sd), shape = 21, fill = 'lightblue3') +
+  geom_point(aes(x = doy, y = sd), shape = 21, fill = 'lightblue3') +
   annotate("segment", x = 120, xend = 65, y = 6, yend = 7,
     arrow = arrow(length = unit(0.25, "cm"))) +
   scale_x_date(date_labels = "%b", date_breaks = "1 month") +

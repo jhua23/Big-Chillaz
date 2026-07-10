@@ -1,5 +1,6 @@
 library(mgcv)
 library(pracma)
+library(tidyverse)
 
 ################### NLS from frog data ################### 
 rate = read_csv('src/functions/b_americanus_eastern_states_digitized.csv')
@@ -67,7 +68,7 @@ ggplot(utpc_plot, aes(x = Temperature, y = Performance)) +
 
 
 ################### Normal distribution plot ###########
-mu <- 16
+mu <- 15
 sigma <- 4.67
 
 df <- data.frame(x = seq(mu - 4*sigma, mu + 4*sigma, length.out = 500))
@@ -88,9 +89,9 @@ y_max <- 1
 
 temps <- data.frame(temperature_C = seq(0, 32, by = 0.1))
 
-mu <- 16.5 
-sigma <-  4.7 # mean and SD
-sigma2 <-  6.5 # mean and SD
+mu <- 15 
+sigma <-  4.45 # mean and SD
+sigma2 <-  6.81 # mean and SD
 
 # ---- Function of the mean temperature ----
 # Evaluate performance at mean temperature
@@ -149,10 +150,13 @@ E_f_T_2 <- with(temps2, sum(pred * weight) / sum(weight))
 
 p.rate = ggplot() + 
   
+  geom_vline(aes(xintercept = 30), linetype = 2, linewidth = 0.3) +
   geom_ribbon(data = temps2, aes(x = temperature_C, ymin = y_low, ymax = y_high), color = 'black', fill = "#586f8a", alpha = 0.5) +
   geom_ribbon(data = temps1, aes(x = temperature_C, ymin = y_low, ymax = y_high), color = 'black', fill = "#81a2c9", alpha = 0.5) +
   
-  geom_line(data = utpc_plot, aes(x = Temperature, y = Performance), color = "firebrick", linewidth = 1.2) + 
+  geom_line(data = utpc_plot, aes(x = Temperature, y = Performance), color = "gold", linewidth = 1.2) + 
+  geom_line(data = utpc_plot |> filter(Temperature >=30), 
+      aes(x = Temperature, y = Performance), color = "firebrick", linewidth = 1.2) + 
   # geom_line(data = newdat, aes(x = temperature_C, y = pred), color = "black", linewidth = 1.2) + 
   # geom_point(data = rate, aes(x = temperature_C, y = rate)) + 
   
@@ -167,8 +171,8 @@ p.rate = ggplot() +
   
   annotate("text", x = 15, y = 0.05, label = "f(mean T)", vjust = 1.4, color = "red2", size = 3) + 
   # annotate("text", x = 3, y = f_mean_temp, label = "f(mean T)", vjust = 1.4, color = "red2") + 
-  annotate("text", x = 3, y = E_f_T_1, label = "E[f(T)]", vjust = 1.4, color = "#81a2c9", size = 3) + 
-  annotate("text", x = 3, y = E_f_T_2, label = "E[f(T)]", vjust = -0.8, color = "#586f8a", size = 3) + 
+  annotate("text", x = 2, y = E_f_T_1, label = "E[f(T)]", vjust = 1.4, color = "#81a2c9", size = 3) + 
+  annotate("text", x = 2, y = E_f_T_2, label = "E[f(T)]", vjust = -0.8, color = "#586f8a", size = 3) + 
   
   scale_y_continuous(breaks = c(0,1)) +
   ylab('Performance') +
