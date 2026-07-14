@@ -88,23 +88,23 @@ p.met = ggplot(df_plot, aes(x = day, y = temp, group = label, color = label)) +
      ymax = mean_temp + sd_temp, fill = label), alpha = 0.35, inherit.aes = FALSE) +
   # mean line
   geom_hline(data = df_stats, aes(yintercept = mean_temp, color = label),
-    linetype = "dashed", linewidth = 0.8) +
+    linetype = "dashed", linewidth = 0.5) +
   # +1 SD
   geom_hline(data = df_stats, aes(yintercept = mean_temp + sd_temp, color = label),
-    linetype = "dotted", linewidth = 0.8) +
+    linetype = "dotted", linewidth = 0.5) +
   # -1 SD
   geom_hline(data = df_stats, aes(yintercept = mean_temp - sd_temp, color = label),
-             linetype = "dotted", linewidth = 0.8) +
-  geom_line(linewidth = 0.7) +
+             linetype = "dotted", linewidth = 0.5) +
+  geom_line(linewidth = 0.6) +
   geom_point() +
   scale_color_manual(values = c('red4','lightblue4')) +
   scale_fill_manual(values = c('red4','lightblue3'), guide = "none") +
   scale_x_continuous(breaks = 0:14, expand = c(0, 0)) +
   labs(x = "2-week period",
-    y = "Air Temperature (°C)",
+    y = "Air Temp (°C)",
     color = "Window start") +
   theme_bw(base_size = 9) +
-  theme(legend.position = c(0.4,0.05),
+  theme(legend.position = c(0.4,0.08),
         legend.background = element_blank(),
         legend.direction = 'horizontal',
         legend.title = element_blank(), 

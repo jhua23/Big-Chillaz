@@ -17,3 +17,8 @@ plot_grid(
 
 ggsave('figures/Fig1_templots.png', width = 6.5, height = 5, dpi = 500)
 
+
+double <- plot_grid(p.met, p.tiles, rel_heights = c(1,2), ncol = 1, labels = c("(a)", "(b)"), label_size = 8); double
+ggsave('figures/Fig2_templots.png', width = 3.25, height = 5, dpi = 500)
+
+ggsave(plot = p.rate, filename = 'figures/Fig1_rateplot.png', width = 3.25, height = 2.5, dpi = 500)
