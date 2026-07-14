@@ -3,6 +3,7 @@
 library(survival)
 library(survminer)
 library(broom)
+library(MetBrewer)
 
 # dat <- ttd.clean |>
 #   filter(TTD_Trt == "NaCl")
@@ -95,7 +96,6 @@ p.hazard = ggplot(coef_long) +
   geom_point(aes(x = sdtemp, y = value, fill = meantemp), shape = 21, stroke = 0.2, size = 2, alpha = 0.8) +
   ylab('Hazard Ratio (Expß)') +
   xlab('SD Temperature (°C)') +
-  # scale_fill_gradientn(colours = c("#fcbba1", "#fc9272", "#fb6a4a", "#de2d26", "#a50f15","#421401"), name = 'Mean\nTemp (°C)') +
   scale_fill_gradientn(colours = color("smoothrainbow")(20)[8:20], name = 'Mean\nTemp (°C)') +
   scale_color_gradientn(colours = color("smoothrainbow")(20)[8:20]) +
   theme_bw(base_size = 9) +

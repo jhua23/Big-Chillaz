@@ -45,9 +45,13 @@
 # ================================================================
 
 extend_to_mu_withk <- function(df, k, step = 5, tol = 0.1) {
-  
+
   df <- df %>% arrange(date_time)
-  
+
+  if (!"data_type" %in% names(df)) {
+    df$data_type <- "real"
+  }
+
   step_sec <- step * 60
   
   repeat {
@@ -65,7 +69,8 @@ extend_to_mu_withk <- function(df, k, step = 5, tol = 0.1) {
       date_time = new_time,
       Temp = new_temp,
       Temp_Trt = last_row$Temp_Trt,
-      mu = mu_val
+      mu = mu_val,
+      data_type = "reconstructed"
     )
     
     # stop when within tolerance of mu
@@ -81,9 +86,13 @@ extend_to_mu_withk <- function(df, k, step = 5, tol = 0.1) {
 
 
 extend_back_to_mu_withk <- function(df, mu, k, step = 5, tol = 0.1) {
-  
+
   df <- df %>% arrange(date_time)
-  
+
+  if (!"data_type" %in% names(df)) {
+    df$data_type <- "real"
+  }
+
   step_sec <- step * 60
   
   repeat {
@@ -98,7 +107,8 @@ extend_back_to_mu_withk <- function(df, mu, k, step = 5, tol = 0.1) {
     new_row <- tibble(
       date_time = new_time,
       Temp = new_temp,
-      Temp_Trt = first_row$Temp_Trt
+      Temp_Trt = first_row$Temp_Trt,
+      data_type = "reconstructed"
     )
     
     df <- bind_rows(new_row, df)

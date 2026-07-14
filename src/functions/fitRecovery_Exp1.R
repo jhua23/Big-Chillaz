@@ -34,9 +34,13 @@
 extend_to_mu <- function(df, step = 5) {
   
   df <- df %>% arrange(date_time)
-  
+
   trt <- df$Temp_Trt[1]   # capture group identity
-  
+
+  if (!"data_type" %in% names(df)) {
+    df$data_type <- "real"
+  }
+
   tail_n <- min(100, nrow(df))
   df_tail <- tail(df, tail_n)
   
@@ -65,7 +69,8 @@ extend_to_mu <- function(df, step = 5) {
                   date_time = new_time,
                   Temp = new_temp,
                   mu = mu_val,
-                  Temp_Trt = trt)   # <-- KEY FIX
+                  Temp_Trt = trt,   # <-- KEY FIX
+                  data_type = "reconstructed")
     
     if (abs(mu_val - new_temp) <= 0.1) break
     if (nrow(df) > 5000) break

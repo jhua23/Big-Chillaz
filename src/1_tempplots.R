@@ -6,6 +6,7 @@ library(khroma)
 
 source('src/functions/renameTreatments.R')
 source('src/functions/ratefunction.r')
+source('src/functions/facet_theme_nice.R')
 # All temperature data were previously manipulated using 0_Temperature scripts
 
 # Load temperature data for experiments
@@ -55,11 +56,12 @@ ann_df <- temp_final |>
   mutate(label = paste0("SD = ", round(sdtemp, 2)))
 
 ggplot(temp_final) +
-  # geom_path(aes(x = days_since_start, y = performance), col = 'navy') +
   geom_path(aes(x = days_since_start, y = meantemp, group = Trt_Label), linetype = 3) +
   geom_path(aes(x = days_since_start, y = Temp, group = Trt_Label, col = sdtemp)) +
   scale_colour_gradientn(colours = c("#fcbba1", "#fc9272", "#fb6a4a", "#de2d26", "#a50f15","#421401"), 
                          limits = c(2,7.6)) +
+  geom_path(data = temp_final |> mutate(Temp = if_else(data_type == 'reconstructed', Temp, NA)), 
+            aes(x = days_since_start, y = Temp, group = Trt_Label), col = 'gold') +
   # ylim(4.8, 25) +
   scale_x_continuous(breaks = seq(0,15,by = 2)) +
   geom_text(data = ann_df,
@@ -69,6 +71,7 @@ ggplot(temp_final) +
   ylab('Temperature (°C)') +
   xlab('Days in Microcosm') +
   theme_bw(base_size = 9) +
+  facet_theme_nice +
   theme(legend.position = 'none')
 
 ggsave('figures/FigS_tempprofiles.png', width = 6.5, height = 4, dpi = 500)

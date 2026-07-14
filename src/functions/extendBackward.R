@@ -16,15 +16,19 @@
 # ================================================================
 
 extend_backward <- function(df, target_start, step = 5, bind = TRUE) {
-  
+
   df <- df %>% arrange(date_time)
-  
+
+  if (!"data_type" %in% names(df)) {
+    df$data_type <- "real"
+  }
+
   n_back <- as.numeric(
     difftime(min(df$date_time), target_start, units = "mins")
   ) / step
-  
+
   n_back <- floor(n_back)
-  
+
   backfill <- df %>%
     slice(1:n_back) %>%
     mutate(
@@ -32,7 +36,8 @@ extend_backward <- function(df, target_start, step = 5, bind = TRUE) {
         from = target_start,
         by = paste(step, "min"),
         length.out = n()
-      )
+      ),
+      data_type = "reconstructed"
     )
   
   if (bind) {

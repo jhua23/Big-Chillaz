@@ -31,9 +31,10 @@ logger.clean <- lapply(seq_along(logger.list), function(i) {
 
 # Bind list and crop times to start and stop of pool 
 logger.df = bind_rows(logger.clean) |>
-  left_join(timeline |> select(2:6)) |> 
-  filter(date_time >= Temp_pool_start) |> 
-  filter(date_time <= Temp_pool_end)
+  left_join(timeline |> select(2:6)) |>
+  filter(date_time >= Temp_pool_start) |>
+  filter(date_time <= Temp_pool_end) |>
+  mutate(data_type = "real")
 
 ggplot(logger.df) +
   geom_path(aes(x = date_time, y = Temp, col = Temp_Trt, group = Temp_Trt))  +
@@ -101,12 +102,13 @@ fill_df <- params %>%
       )
       tibble(
         date_time = fill_times,
-        Temp = rnorm(length(fill_times), mean = mu, sd = sigma)
+        Temp = rnorm(length(fill_times), mean = mu, sd = sigma),
+        data_type = "reconstructed"
       )
     }
   )) %>%
   tidyr::unnest(data) %>%
-  select(date_time, Temp, Temp_Trt)
+  select(date_time, Temp, Temp_Trt, data_type)
 
 
 # Check mean and sd

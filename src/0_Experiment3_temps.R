@@ -99,12 +99,13 @@ fill_df <- params %>%
       )
       tibble(
         date_time = fill_times,
-        Temp = rnorm(length(fill_times), mean = mu, sd = sigma)
+        Temp = rnorm(length(fill_times), mean = mu, sd = sigma),
+        data_type = "reconstructed"
       )
     }
   )) %>%
   tidyr::unnest(data) %>%
-  select(date_time, Temp, Temp_Trt)
+  select(date_time, Temp, Temp_Trt, data_type)
 
 
 # Check mean and sd
