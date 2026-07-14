@@ -16,34 +16,27 @@ p.egg = ggplot(egg) +
   theme_bw(base_size = 9) +
   facet_theme_nice
 
+# Does egg mortality depend on mean or SD temperature?
+# Binomial GLM on counts (Egg_mortality out of Total_tadpoles), rather than
+# an lm on the percentage, since these are proportion-of-count data.
+egg_glm <- glm(cbind(Egg_mortality, Survived_G25) ~ meantemp + sdtemp,
+               data = egg, family = binomial)
+tidy(egg_glm)
+
 ####################### Mass of control tadpoles from Exp1 and Exp2 #######################
-lm_df <- ttd.clean |> filter(TTD_Trt == 'Control') |> 
-  group_by(TTD_Temp_Trt, sdtemp) %>%
-  summarise(Mass_mg = median(Mass_mg, na.rm = T)) |> 
-  do(tidy(lm(Mass_mg ~ sdtemp, data = .))) %>%
-  ungroup()
+# Mixed-effects model on individual tadpole masses. A random intercept for Temp_Trt accounts for the paired
+# design, so those two groups aren't independent. 
+mass_mod <- lmerTest::lmer(
+  Mass_mg ~ meantemp * factor(TTD_Temp_Trt) + sdtemp * factor(TTD_Temp_Trt) +
+    (1 | Temp_Trt),
+  data = ttd.clean |> filter(TTD_Trt == 'Control')
+)
 
+mass_mod_df <- broom.mixed::tidy(mass_mod, effects = 'fixed')
+mass_mod_df
 
-# interaction?
-ttd.clean |> filter(TTD_Trt == 'Control') |> 
-  group_by(TTD_Temp_Trt, meantemp, sdtemp) %>%
-  summarise(Mass_mg = median(Mass_mg, na.rm = T)) |> 
-  ungroup() |> 
-  group_by(TTD_Temp_Trt) |> 
-  do(tidy(lm(Mass_mg ~ sdtemp + meantemp, data = .))) %>%
-  ungroup()
-
-# Don't group by temperature
-ttd.clean |> filter(TTD_Trt == 'Control') |> 
-  group_by(TTD_Temp_Trt, meantemp, sdtemp) %>%
-  summarise(Mass_mg = median(Mass_mg, na.rm = T)) |> 
-  ungroup() |> 
-  do(tidy(lm(Mass_mg ~ meantemp + sdtemp + TTD_Temp_Trt, data = .))) %>%
-  ungroup()
-
-
-sig_df <- lm_df %>%
-  filter(term == "sdtemp") %>%
+sig_df <- mass_mod_df %>%
+  filter(str_detect(term, "sdtemp")) %>%
   filter(p.value < 0.05)
 
 # Linear model with multiple regression include mean temp

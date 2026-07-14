@@ -1,5 +1,4 @@
 library(tidyverse)
-library(patchwork)
 library(khroma)
 
 source('src/1_tempplots.R')
@@ -14,39 +13,74 @@ ttd.clean = ttd.OG |> bind_rows(ttd.remix) |>
                                                  "A5", "A8", "A12", "A18", "A24",
                                                  "B5", "B8", "B12", "B18", "B24", 
                                                  "X12")))
-# Create a copy where facet labels are swapped
-dat <- ttd.clean |> 
-  filter(TTD_Trt == "NaCl")
 
-other_dat <- dat |> 
-  filter(TTD_Trt == "NaCl") |>
-  mutate(TTD_Temp_Trt = case_when(
-    TTD_Temp_Trt == unique(dat$TTD_Temp_Trt)[1] ~ unique(dat$TTD_Temp_Trt)[2],
-    TTD_Temp_Trt == unique(dat$TTD_Temp_Trt)[2] ~ unique(dat$TTD_Temp_Trt)[1]))
-
-# Linear model
-ttd.medians = ttd.clean |> filter(TTD_Trt == 'NaCl') |> 
+# Treatment medians, used only for the descriptive plot layers below
+ttd.medians = ttd.clean |> filter(TTD_Trt == 'NaCl') |>
   group_by(Temp_Trt, TTD_Temp_Trt, sdtemp, meantemp) %>%
   summarise(TTD_0.75 = quantile(TTD_Hr, 0.75, na.rm = T),
             TTD_0.25 = quantile(TTD_Hr, 0.25, na.rm = T),
             TTD_Hr = median(TTD_Hr, na.rm = T))
 
-lm_df <- ttd.medians %>% 
-  group_by(TTD_Temp_Trt) %>% 
-  group_modify(~{
-    model <- lm(TTD_Hr ~ sdtemp, data = .x)
-    bind_cols(
-      broom::tidy(model),
-      broom::glance(model) %>% select(r.squared))}) %>% 
-  ungroup()
+# Mixed-effects model on individual TTD_Hr values. 
+# A random intercept for Temp_Trt accounts for the paired
+# design and lets every treatment be weighted by its
+# actual number of measured tadpoles (n = 11-17 per cell)
 
-sig_df <- lm_df %>%
-  filter(term == "sdtemp") %>%
-  filter(p.value < 0.05)
+ttd_dat <- ttd.clean |>
+  filter(TTD_Trt == 'NaCl') |>
+  mutate(TTD_Temp_Trt = factor(TTD_Temp_Trt))
+
+ttd_mod <- lmerTest::lmer(
+  TTD_Hr ~ sdtemp * TTD_Temp_Trt + meantemp * TTD_Temp_Trt + (1 | Temp_Trt),
+  data = ttd_dat
+)
+
+ttd_mod_df <- broom.mixed::tidy(ttd_mod, effects = 'fixed')
+ttd_mod_df
+
+# Simple slope of sdtemp within the 20C group -- refit with 20C as the
+# reference level so its p-value can be read off directly, the same way the
+# 11C slope is already reported above as the plain "sdtemp" main effect.
+ttd_mod_20ref <- update(
+  ttd_mod,
+  data = ttd_dat |> mutate(TTD_Temp_Trt = relevel(TTD_Temp_Trt, ref = '20'))
+)
+
+ttd_slopes <- bind_rows(
+  ttd_mod_df |> filter(term == 'sdtemp') |> mutate(TTD_Temp_Trt = 11),
+  broom.mixed::tidy(ttd_mod_20ref, effects = 'fixed') |>
+    filter(term == 'sdtemp') |> mutate(TTD_Temp_Trt = 20)
+)
+
+sig_ttd <- ttd_slopes |> filter(p.value < 0.05)
+
+# Population-level fitted line from ttd_mod itself (fixed effects only, no
+# random-effect/Temp_Trt adjustment), evaluated across the observed range of
+# sdtemp in each significant facet with meantemp held at that facet's mean --
+# rather than an independent lm() refit through the medians.
+ttd_pred_grid <- ttd_dat |>
+  filter(as.character(TTD_Temp_Trt) %in% as.character(sig_ttd$TTD_Temp_Trt)) |>
+  group_by(TTD_Temp_Trt) |>
+  reframe(sdtemp = seq(min(sdtemp), max(sdtemp), length.out = 100),
+          meantemp = mean(meantemp))
+
+ttd_X <- model.matrix(~ sdtemp * TTD_Temp_Trt + meantemp * TTD_Temp_Trt,
+                       data = ttd_pred_grid)
+ttd_V <- as.matrix(vcov(ttd_mod))[colnames(ttd_X), colnames(ttd_X)]
+ttd_fit <- as.vector(ttd_X %*% lme4::fixef(ttd_mod)[colnames(ttd_X)])
+ttd_se  <- sqrt(diag(ttd_X %*% ttd_V %*% t(ttd_X)))
+
+ttd_pred <- ttd_pred_grid |>
+  mutate(TTD_Hr = ttd_fit,
+         lwr = ttd_fit - 1.96 * ttd_se,
+         upr = ttd_fit + 1.96 * ttd_se,
+         TTD_Temp_Trt = as.numeric(as.character(TTD_Temp_Trt)))
 
 p.ttd = ggplot(ttd.clean |> filter(TTD_Trt == 'NaCl')) +
-  geom_smooth(data = subset(ttd.medians, TTD_Temp_Trt %in% sig_df$TTD_Temp_Trt), 
-              aes(x = sdtemp, y = TTD_Hr), method = 'lm', color = 'black', linetype = 2, linewidth = 0.3) +
+  geom_ribbon(data = ttd_pred, aes(x = sdtemp, ymin = lwr, ymax = upr),
+              fill = 'grey60', alpha = 0.3) +
+  geom_line(data = ttd_pred, aes(x = sdtemp, y = TTD_Hr),
+            color = 'black', linetype = 2, linewidth = 0.3) +
   geom_jitter(aes(x = sdtemp, y = TTD_Hr, fill = meantemp), width = 0.05, # all points 
               size = 0.8, shape = 21, alpha = 0.7, stroke = 0.2) +
   geom_segment(data = ttd.medians, aes(x = sdtemp, xend = sdtemp, y = TTD_0.25, yend = TTD_0.75), color = 'black') + # 25th to 75th percentile
