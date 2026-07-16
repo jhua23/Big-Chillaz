@@ -8,72 +8,99 @@ ggplot(ttd.clean) +
   geom_boxplot(aes(x = Temp_Trt, y = Mass_mg, fill = TTD_Trt)) +
   facet_wrap(~TTD_Temp_Trt)
 
-# Linear model
-coef_df <- ttd.clean %>%
-  group_by(TTD_Trt, TTD_Temp_Trt) %>%
-  nest() %>%
-  mutate(
-    model = map(data, ~ lm(Mass_mg ~ sdtemp + meantemp, data = .x)),
-    tidy = map(model, broom::tidy)
-  ) %>%
-  unnest(tidy) %>%
-  mutate(p.05 = if_else(p.value < 0.05, TRUE, FALSE)) 
-
-coef.sd = coef_df |> 
-  filter(term == "sdtemp")
-
-
-mass.join.labels = ttd.clean |> 
-  filter(TTD_Trt == 'NaCl') |> 
-  group_by(Temp_Trt, TTD_Temp_Trt) |> 
-  summarise(Mass_mg = max(Mass_mg, na.rm = T), 
-            sdtemp = max(sdtemp, na.rm = T), 
+mass.join.labels = ttd.clean |>
+  filter(TTD_Trt == 'NaCl') |>
+  group_by(Temp_Trt, TTD_Temp_Trt) |>
+  summarise(Mass_mg = max(Mass_mg, na.rm = T),
+            sdtemp = max(sdtemp, na.rm = T),
             meantemp = max(meantemp, na.rm = T))
 
-# Linear model
-lm_df <- ttd.clean |> filter(TTD_Trt == 'NaCl') |> 
-  group_by(TTD_Temp_Trt, sdtemp) %>%
-  summarise(Mass_mg = median(Mass_mg, na.rm = T)) |> 
-  do(tidy(lm(Mass_mg ~ sdtemp, data = .))) %>%
-  ungroup()
-
-sig_df <- lm_df %>%
-  filter(term == "sdtemp") %>%
-  filter(p.value < 0.05)
-
-# Linear model with multiple regression include mean temp
-ttd.mass.medians = ttd.clean |> 
-  filter(TTD_Trt == 'NaCl') |> 
-  group_by(TTD_Temp_Trt, sdtemp, meantemp) |> 
+# Treatment medians, used only for the descriptive plot layers below
+ttd.mass.medians = ttd.clean |>
+  filter(TTD_Trt == 'NaCl') |>
+  group_by(TTD_Temp_Trt, sdtemp, meantemp) |>
   summarise(Mass_0.75 = quantile(Mass_mg, 0.75, na.rm = T),
             Mass_0.25 = quantile(Mass_mg, 0.25, na.rm = T),
-            Mass_mg = median(Mass_mg, na.rm = T)) |> 
+            Mass_mg = median(Mass_mg, na.rm = T)) |>
   ungroup()
 
-lm_df <- ttd.mass.medians |> 
-  group_by(TTD_Temp_Trt) |> 
-  do(tidy(lm(Mass_mg ~ sdtemp, data = .))) %>%
-  ungroup()
+# Mixed-effects model on individual Mass_mg values (not pre-aggregated to
+# treatment medians). A random intercept for Temp_Trt accounts for the
+# clustering of individuals within the 17 rearing treatments, since sdtemp
+# and meantemp are treatment-level covariates -- matches ttd_mod (2_TTD.R)
+# and hazard_trt_mod (2_hazard.R).
+mass_dat <- ttd.clean |>
+  filter(TTD_Trt == 'NaCl') |>
+  mutate(TTD_Temp_Trt = factor(TTD_Temp_Trt))
 
-lm_df_multiple <- ttd.mass.medians |> 
-  group_by(TTD_Temp_Trt) |> 
-  do(tidy(lm(Mass_mg ~ sdtemp + meantemp, data = .))) %>%
-  ungroup()
+# Test meantemp first, before committing to a model structure: fit with
+# meantemp * TTD_Temp_Trt included and check whether either meantemp term
+# reaches significance.
+mass_mod_full <- lmerTest::lmer(
+  Mass_mg ~ sdtemp * TTD_Temp_Trt + meantemp * TTD_Temp_Trt + (1 | Temp_Trt),
+  data = mass_dat
+)
+broom.mixed::tidy(mass_mod_full, effects = 'fixed')
+# Unlike ttd_mod/hazard_trt_mod, meantemp IS significant here (p = 0.0002
+# main effect, p = 0.023 interaction) -- keep it, rather than simplifying
+# to sdtemp only.
+mass_mod <- mass_mod_full
 
-sig_df <- lm_df_multiple %>%
-  filter(term == "sdtemp") %>%
-  filter(p.value < 0.05)
+mass_mod_df <- broom.mixed::tidy(mass_mod, effects = 'fixed')
+mass_mod_df
 
+# Simple slopes within the 20C group -- refit with 20C as the reference
+# level so their p-values can be read off directly, the same way the 11C
+# slopes are already reported above as the plain "sdtemp"/"meantemp" main
+# effects (matches ttd_mod_20ref / hazard_trt_mod_20ref).
+mass_mod_20ref <- update(
+  mass_mod,
+  data = mass_dat |> mutate(TTD_Temp_Trt = relevel(TTD_Temp_Trt, ref = '20'))
+)
+
+mass_slopes <- bind_rows(
+  mass_mod_df |> filter(term == 'sdtemp') |> mutate(TTD_Temp_Trt = 11),
+  broom.mixed::tidy(mass_mod_20ref, effects = 'fixed') |>
+    filter(term == 'sdtemp') |> mutate(TTD_Temp_Trt = 20)
+)
+mass_slopes
+
+sig_mass <- mass_slopes |> filter(p.value < 0.05)
+
+# Population-level fitted line from mass_mod itself (fixed effects only,
+# no random-effect/Temp_Trt adjustment), evaluated across the observed
+# range of sdtemp in each significant facet with meantemp held at that
+# facet's mean -- rather than an independent lm() refit through the
+# medians.
+mass_pred_grid <- mass_dat |>
+  filter(as.character(TTD_Temp_Trt) %in% as.character(sig_mass$TTD_Temp_Trt)) |>
+  group_by(TTD_Temp_Trt) |>
+  reframe(sdtemp = seq(min(sdtemp), max(sdtemp), length.out = 100),
+          meantemp = mean(meantemp))
+
+mass_X <- model.matrix(~ sdtemp * TTD_Temp_Trt + meantemp * TTD_Temp_Trt,
+                        data = mass_pred_grid)
+mass_V <- as.matrix(vcov(mass_mod))[colnames(mass_X), colnames(mass_X)]
+mass_fit <- as.vector(mass_X %*% lme4::fixef(mass_mod)[colnames(mass_X)])
+mass_se  <- sqrt(diag(mass_X %*% mass_V %*% t(mass_X)))
+
+mass_pred <- mass_pred_grid |>
+  mutate(Mass_mg = mass_fit,
+         lwr = mass_fit - 1.96 * mass_se,
+         upr = mass_fit + 1.96 * mass_se,
+         TTD_Temp_Trt = as.numeric(as.character(TTD_Temp_Trt)))
 
 p.mass = ggplot(ttd.clean |> filter(TTD_Trt == 'NaCl')) +
+  geom_ribbon(data = mass_pred, aes(x = sdtemp, ymin = lwr, ymax = upr),
+              fill = 'grey60', alpha = 0.3) +
+  geom_line(data = mass_pred, aes(x = sdtemp, y = Mass_mg),
+            color = 'black', linetype = 2, linewidth = 0.3) +
   # Points
-  geom_jitter(aes(x = sdtemp, y = Mass_mg, fill = meantemp), width = 0.05, # all points 
+  geom_jitter(aes(x = sdtemp, y = Mass_mg, fill = meantemp), width = 0.05, # all points
               size = 0.8, shape = 21, alpha = 0.7, stroke = 0.2) +
   geom_segment(data = ttd.mass.medians, aes(x = sdtemp, xend = sdtemp, y = Mass_0.25, yend = Mass_0.75), color = 'black') + # 25th to 75th percentile
-  geom_point(data = ttd.mass.medians, aes(x = sdtemp, y = Mass_mg, fill = meantemp), # median 
+  geom_point(data = ttd.mass.medians, aes(x = sdtemp, y = Mass_mg, fill = meantemp), # median
              size = 2, shape = 22, stroke = 0.2) +
-  # geom_text(data = mass.join.labels, 
-  #           aes(x = sdtemp, y = Mass_mg+1, label = Temp_Trt, color = meantemp), size = 2) +
   scale_fill_gradientn(colours = color("smoothrainbow")(20)[8:20], name = 'Mean\nTemp (°C)') +
   scale_color_gradientn(colours = color("smoothrainbow")(20)[8:20]) +
   xlab('SD Temperature (°C)') + ylab('Mass (mg)') +

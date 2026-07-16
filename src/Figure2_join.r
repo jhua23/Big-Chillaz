@@ -2,13 +2,13 @@
 library(cowplot)
 
 source('src/2_TTD.R') # get p.ttd
-source('src/2_survival.R') # get p.hazard
+source('src/2_hazard.R') # get p.hazard
 source('src/2_mass.R') # get p.tiles 
 source('src/functions/facet_theme_nice.R')
 
 plot_grid(
   p.ttd + facet_theme_nice + theme(axis.title.x = element_blank(), legend.position = 'none'),
-  p.hazard + facet_theme_nice + theme(axis.title.x = element_blank(), legend.key.width = unit(0.3,'cm')),
+  p.hazard.sdtemp + facet_theme_nice + theme(axis.title.x = element_blank(), legend.key.width = unit(0.3,'cm')),
   p.mass + facet_theme_nice + theme(legend.position = 'none'),
   ncol = 1,
   labels = c("(a)","(b)", "(c)"),

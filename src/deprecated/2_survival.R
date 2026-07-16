@@ -1,12 +1,9 @@
 
 ################# Survival #####################
 library(survival)
-library(survminer)
+library(coxme)
 library(broom)
 library(MetBrewer)
-
-# dat <- ttd.clean |>
-#   filter(TTD_Trt == "NaCl")
 
 fit <- survfit(
   Surv(TTD_Hr) ~ sdtemp,
@@ -18,7 +15,6 @@ survival.20 <- broom::tidy(fit) |>
 
 ggplot(survival.20,
        aes(time, estimate, color = sdtemp, group = sdtemp)) +
-  # geom_step(linewidth = 1) +
   geom_step(linewidth = 1, 
             position = position_jitter(width = 0.02, height = 0.02)) +
   scale_color_met_c('Tam') +
@@ -26,19 +22,9 @@ ggplot(survival.20,
        y = "Survival probability") +
   theme_bw()
 
-# Hazard Ratio #
-fit <- coxph(
-  Surv(TTD_Hr, Status) ~ factor(sdtemp),
-  data = ttd.clean
-)
-summary(fit)
-exp(coef(fit))
-
-
-###########################################
-##### Cox Proportional Hazards Models #####
-###########################################
-
+##########################################
+##### Cox Proportional Hazards Model #####
+##########################################
 #NOTE: These models are all broken up to test Jess's results (where the data was more combined) -- we had similar findings
 #NOTE: Moving forward we should combine some of these models -- the only problem would be if 2025 TTDs were included in this analysis 
 library(vegan)
@@ -51,9 +37,6 @@ library(ggeffects)
 library(survminer)
 
 mod.data = ttd.clean |> filter(!is.na(TTD_Hr), !is.na(Status))
-  # mutate(trt_clean = if_else(TTD_Trt != 'NaCl', 'Control', trt_clean)) |> 
-  # mutate(trt_clean = factor(trt_clean, levels = c('Control', "A5", "A8", "A12", "A18", "A24","X12",
-  #                                                 "B5", "B8", "B12", "B18", "B24", "A", "B", "C", "D", "E", "F")))
 
 #Pulse Early 20C TTD
 pulse.mod.20 <- coxphf(Surv(TTD_Hr, Status) ~ as.factor(Temp_Trt),
@@ -103,4 +86,3 @@ p.hazard = ggplot(coef_long) +
              labeller = label_bquote(Temp == .(TTD_Temp_Trt) * degree * C)); p.hazard
 
 ggsave(plot = p.hazard, 'figures/FigX_HazardRatios.png', width = 6.5, height = 2, dpi = 500)
-
