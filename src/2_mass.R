@@ -24,8 +24,8 @@ ttd.mass.medians = ttd.clean |>
             Mass_mg = median(Mass_mg, na.rm = T)) |>
   ungroup()
 
-# Mixed-effects model on individual Mass_mg values (not pre-aggregated to
-# treatment medians). A random intercept for Temp_Trt accounts for the
+# Mixed-effects model on individual Mass_mg values.
+# A random intercept for Temp_Trt accounts for the
 # clustering of individuals within the 17 rearing treatments, since sdtemp
 # and meantemp are treatment-level covariates -- matches ttd_mod (2_TTD.R)
 # and hazard_trt_mod (2_hazard.R).
@@ -109,30 +109,3 @@ p.mass = ggplot(ttd.clean |> filter(TTD_Trt == 'NaCl')) +
   theme_bw(base_size = 9); p.mass
 
 ggsave(plot = p.mass, 'figures/FigX_mass_SD.png', width = 6.5, height = 4, dpi = 500)
-
-########################### statistics ###########################
-
-# Do treatments differ in mean/median mass
-ttd.salt.11 = ttd.clean |> filter(TTD_Trt == 'NaCl', TTD_Temp_Trt == 11) 
-ttd.salt.20 = ttd.clean |> filter(TTD_Trt == 'NaCl', TTD_Temp_Trt == 20) 
-
-# ANOVA
-summary(aov(Mass_mg ~ Temp_Trt, data = ttd.salt.11))
-summary(aov(Mass_mg ~ Temp_Trt, data = ttd.salt.20))
-
-# non parametric 
-kruskal.test(Mass_mg ~ Temp_Trt, data = ttd.salt.11)
-kruskal.test(Mass_mg ~ Temp_Trt, data = ttd.salt.20)
-
-# Pairwise differences
-pairwise.wilcox.test(ttd.salt.11$Mass_mg, ttd.salt.11$Temp_Trt, p.adjust.method = "BH")
-pairwise.wilcox.test(ttd.salt.20$Mass_mg, ttd.salt.20$Temp_Trt, p.adjust.method = "BH")
-
-
-res.20 <- pairwise.wilcox.test(ttd.salt.20$Mass_mg, ttd.salt.20$Temp_Trt, p.adjust.method = "BH")
-sig.20 <- as.data.frame(as.table(res.20$p.value)) %>%
-  dplyr::filter(!is.na(Freq) & Freq < 0.05)
-
-res.11 <- pairwise.wilcox.test(ttd.salt.11$Mass_mg, ttd.salt.11$Temp_Trt, p.adjust.method = "BH")
-sig.11 <- as.data.frame(as.table(res.11$p.value)) %>%
-  dplyr::filter(!is.na(Freq) & Freq < 0.05)
