@@ -16,5 +16,5 @@ plot_grid(
   align = 'v'
 )
 
-ggsave('figures/Fig2_ttd.png', width = 6.5, height = 5, dpi = 500)
+ggsave('figures/Fig2_ttd.png', width = 5.5, height = 5, dpi = 500)
 

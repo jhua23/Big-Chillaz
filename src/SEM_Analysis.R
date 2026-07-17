@@ -21,19 +21,17 @@ lc.mass = read_csv('Data/lilchillaz_mass_take downs.csv') |>
   mutate(mass_g = if_else(mass_g > 0.25, mass_g/10, mass_g))
 
 ########################### Load little chillaz data ###########################
-lc = read_csv('Data/LilChillaz_Microcosms_Water_quality_Phyto_Periphyton_Tadpole.csv') |> 
+# NOTE: Bucket-level mean mass is computed separately, below, from lc.mass
+# directly, and joined in at the bucket level only (df_mass_bucket).
+lc = read_csv('Data/LilChillaz_Microcosms_Water_quality_Phyto_Periphyton_Tadpole.csv') |>
   group_by(Temp_variability_trt, Bucket_location, date) |> # get rid of replicate samples
-  summarise_all(first) |> 
-  left_join(lc.mass)
+  summarise_all(first)
 
 # 3. Data Cleaning and Merging ----
 
 # Clean Microcosm Dataset
 # - Keep only High and Low variability treatments (ignore Background)
 # - Keep only destructive sampling rows (destructive_sample == 1)
-# - Exclude the day 31 record for Bucket 28. This was a premature periphyton tile
-#   sampling where tadpoles were NOT measured; the actual destructive sampling 
-#   for Bucket 28 occurred on day 42.
 df_micro_clean <- lc %>%
   filter(Temp_variability_trt %in% c("High", "Low"), destructive_sample == 1) %>%
   filter(!(Bucket_location %in% c(28, 56, 139)))
@@ -133,32 +131,38 @@ p.sem = gg_sem(fit) +
 summary(fit, fit.measures = TRUE, standardized = TRUE, rsquare = TRUE)
 
 #=============================== INTERPRETATION SUMMARY =======================================
-# Variability increases tadpole size and survival, which strongly suppresses periphyton, 
-# but this does not cascade into chla changes, which are instead controlled by salinity and time.
+# Built live from the fitted model below 
+std_sol <- standardizedSolution(fit) |> dplyr::filter(op == "~")
+
+report_path <- function(lhs_var, rhs_var) {
+  row <- std_sol[std_sol$lhs == lhs_var & std_sol$rhs == rhs_var, ]
+  sig <- if (row$pvalue < 0.05) "significant" else "not significant"
+  p_str <- if (row$pvalue < 0.001) "p < 0.001" else sprintf("p = %.3f", row$pvalue)
+  sprintf("   - %s -> %s: Std.all = %.3f (%s, %s)\n", rhs_var, lhs_var, row$est.std, p_str, sig)
+}
 
 cat(
   "1. Hypothesis check: Do High Variability tadpoles grow bigger?\n",
-  "   - Path High_var -> mean_mass (a1): p < 0.001 (Highly Significant, positive).\n",
-  "   - High variability significantly increases mean tadpole mass (Std.all = 0.454).\n",
-  "   - NaCl has a significant negative effect on mass (Std.all = -0.235).\n",
-  "   - Day since start is also weakly positive and significant (Std.all = 0.160).\n\n",
-  
+  report_path("mean_mass", "High_var"),
+  report_path("mean_mass", "NaCl"),
+  report_path("mean_mass", "day_since_start"),
+  "\n",
+
   "2. Hypothesis check: Do High Variability tadpoles survive better?\n",
-  "   - Path High_var -> ending_density (b1): p < 0.001 (Highly Significant, positive).\n",
-  "   - High variability significantly increases ending density (Std.all = 0.356).\n",
-  "   - NaCl also increases density (Std.all = 0.174), while time strongly decreases it (Std.all = -0.552).\n\n",
-  
+  report_path("ending_density", "High_var"),
+  report_path("ending_density", "NaCl"),
+  report_path("ending_density", "day_since_start"),
+  "\n",
+
   "3. Hypothesis check: Do larger/more tadpoles reduce periphyton biomass?\n",
-  "   - Path mean_mass -> periphyton_mass_mg (c1): p < 0.001 (Highly Significant, negative).\n",
-  "   - Path ending_density -> periphyton_mass_mg (c2): p < 0.001 (Highly Significant, negative).\n",
-  "   - Both increased tadpole size and density strongly reduce periphyton biomass.\n",
-  "   - Strongest effect is from ending density (Std.all = -0.449), followed by mean mass (Std.all = -0.200).\n",
-  "   - NaCl is not significant for periphyton (p = 0.358).\n",
-  "   - Time has a strong negative effect on periphyton (Std.all = -0.669).\n\n",
-  
+  report_path("periphyton_mass_mg", "mean_mass"),
+  report_path("periphyton_mass_mg", "ending_density"),
+  report_path("periphyton_mass_mg", "NaCl"),
+  report_path("periphyton_mass_mg", "day_since_start"),
+  "\n",
+
   "4. Hypothesis check: Does reduced periphyton increase phytoplankton (Chl-a)?\n",
-  "   - Path periphyton_mass_mg -> Chl_ug.l (d1): p = 0.413 (Not Significant).\n",
-  "   - There is no evidence that periphyton suppression directly releases phytoplankton growth.\n",
-  "   - Instead, Chl-a is strongly driven by NaCl (Std.all = 0.493) and time (Std.all = 0.472),\n",
-  "     both highly significant positive effects.\n"
+  report_path("Chl_ug.l", "periphyton_mass_mg"),
+  report_path("Chl_ug.l", "NaCl"),
+  report_path("Chl_ug.l", "day_since_start")
 )
