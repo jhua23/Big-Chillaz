@@ -199,6 +199,21 @@ mass_mod_lc <- lmerTest::lmer(
 )
 broom.mixed::tidy(mass_mod_lc, effects = 'fixed')
 
+# Mass, expressed as a % difference: same data/random-effect structure as
+# mass_mod_lc, but fit on log(mass_g) so the Temp_variability_trt
+# coefficient converts directly into a percent difference, and without the
+# NaCl interaction (not significant for mass -- see mass_mod_lc above), so
+# there's a single clean overall High-vs-Low effect size to report.
+mass_mod_log <- lmerTest::lmer(
+  log(mass_g) ~ Temp_variability_trt + factor(NaCl) + day_since_start + (1 | Bucket_location),
+  data = mass.dat
+)
+broom.mixed::tidy(mass_mod_log, effects = 'fixed', conf.int = TRUE)
+
+mass_pct_larger <- (1 / exp(lme4::fixef(mass_mod_log)['Temp_variability_trtLow']) - 1) * 100
+mass_pct_larger_ci <- (1 / exp(rev(confint(mass_mod_log, parm = 'Temp_variability_trtLow', method = 'Wald'))) - 1) * 100
+mass_pct_larger; mass_pct_larger_ci
+
 # Periphyton: unlike mass and chlorophyll, periphyton is (nearly) a single
 # measurement per bucket (median 1 row/bucket, max 2) -- there isn't
 # enough real within-bucket replication to justify a random effect, so a
