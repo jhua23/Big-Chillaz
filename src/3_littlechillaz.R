@@ -170,3 +170,50 @@ plot_grid(
 
 ggsave('figures/Fig3_littlechillaz.png', width = 5.5, height = 7, dpi = 500,
        bg = 'white')
+
+################ Statistics: effect of NaCl and NaCl x Temp variability ################
+
+# Survival: one count per bucket (out of 8 starting tadpoles) at the
+# destructive-sampling date -- a binomial GLM, same approach as the egg
+# mortality analysis (5_eggMortality.r). day_since_start is included since
+# buckets were destructively sampled at different timepoints.
+survival.dat = lc |>
+  filter(Temp_variability_trt %in% c('High','Low')) |>
+  filter(destructive_sample == 1) |>
+  filter(!is.na(ending_density)) |>
+  mutate(died = 8 - ending_density)
+
+survival_mod <- glm(
+  cbind(ending_density, died) ~ Temp_variability_trt * factor(NaCl) + day_since_start,
+  data = survival.dat, family = binomial
+)
+broom::tidy(survival_mod, exponentiate = TRUE, conf.int = TRUE)
+
+# Mass: multiple individually weighed tadpoles per bucket, so a random
+# intercept for Bucket_location accounts for that clustering (matches
+# mass_mod in 2_mass.R). day_since_start controls for buckets being
+# destructively sampled at different timepoints.
+mass_mod_lc <- lmerTest::lmer(
+  mass_g ~ Temp_variability_trt * factor(NaCl) + day_since_start + (1 | Bucket_location),
+  data = mass.dat
+)
+broom.mixed::tidy(mass_mod_lc, effects = 'fixed')
+
+# Periphyton: unlike mass and chlorophyll, periphyton is (nearly) a single
+# measurement per bucket (median 1 row/bucket, max 2) -- there isn't
+# enough real within-bucket replication to justify a random effect, so a
+# plain linear model is used instead of a mixed model.
+periphyton_mod <- lm(
+  periphyton_mass_mg ~ Temp_variability_trt * factor(NaCl) + day_since_start,
+  data = lc |> filter(Temp_variability_trt %in% c('High','Low'), !is.na(periphyton_mass_mg))
+)
+broom::tidy(periphyton_mod)
+
+# Chlorophyll-a: repeated water-column measurements per bucket over time
+# (median 6 samples/bucket, up to 7) -- a random intercept for
+# Bucket_location accounts for that repeated-measures structure.
+chl_mod <- lmerTest::lmer(
+  Chl_ug.l ~ Temp_variability_trt * factor(NaCl) + day_since_start + (1 | Bucket_location),
+  data = lc |> filter(Temp_variability_trt %in% c('High','Low'), !is.na(Chl_ug.l))
+)
+broom.mixed::tidy(chl_mod, effects = 'fixed')
