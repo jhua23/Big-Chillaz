@@ -1,7 +1,7 @@
 library(tidyverse)
 library(khroma)
 
-source('src/1_tempplots.R')
+source('src/2_tempplots.R')
 
 # Load data
 ttd.OG = read_csv('Data/BigChillazOG_TTD.csv') |> mutate(study = 'OG')

@@ -1,17 +1,17 @@
 # Cox proportional-hazards analysis of the NaCl (salt) challenge.
 #
 # Control tadpoles are excluded from every model here: they almost never
-# die (8/126 total, and zero at TTD_Temp_Trt = 11C specifically), so a
+# die (2/126 total, and zero at TTD_Temp_Trt = 11C specifically), so a
 # Control-referenced hazard ratio is not identifiable at 11C and barely
 # identifiable at 20C. Instead, Models compare hazard *between*
 # rearing treatments among the NaCl-challenged tadpoles only -- i.e. how
 # much more/less likely is a tadpole from one treatment to die, at any
 # given time, than one from another treatment, given both were
-# salt-challenged. NaCl tadpoles have a 97% event rate (479/495) in every
-# treatment, so there's no separation problem here.
+# salt-challenged. 
 #
-# Requires ttd.clean and trt_rate already in the environment (source
-# src/3_TTD.R first, as with 3_mass.R/3_survival.R).
+# Requires ttd.clean and trt_rate already in the environment (source src/3_TTD.R first).
+source('src/3_TTD.R')
+
 library(survival)
 library(coxme)
 library(coxphf)
@@ -60,7 +60,7 @@ p.km <- ggplot(km_df, aes(x = time, y = estimate, color = TTD_Trt)) +
   scale_color_manual(values = c(Control = '#364B9A', NaCl = '#DE402E')) +
   scale_fill_manual(values = c(Control = '#364B9A', NaCl = '#DE402E')) +
   xlab('Time (h)') + ylab('Survival probability') +
-  theme_bw(base_size = 9)
+  theme_bw(base_size = 9); p.km
 
 # ggsave(plot = p.km, 'figures/FigX_HazardKM.png', width = 6.5, height = 3, dpi = 500)
 
@@ -116,7 +116,7 @@ p.forest <- ggplot(trt_hr, aes(x = fct_reorder(Temp_Trt, HR), y = HR)) +
   ylab(paste0('Hazard Ratio (vs ', ref_trt, ', lowest SD temp)')) + xlab(NULL) +
   coord_flip() +
   facet_wrap(~TTD_Temp_Trt, labeller = label_bquote(Temp == .(TTD_Temp_Trt) * degree * C)) +
-  theme_bw(base_size = 9)
+  theme_bw(base_size = 9); p.forest
 
 # ggsave(plot = p.forest, 'figures/FigX_HazardForest.png', width = 7, height = 4.5, dpi = 500)
 
