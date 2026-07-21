@@ -3,22 +3,22 @@ library(pracma)
 library(tidyverse)
 
 ################### NLS from frog data ################### 
-rate = read_csv('src/functions/b_americanus_eastern_states_digitized.csv')
-# Fit a logistic curve with nonlinear regression
-# For a classic thermal performance curve that saturates:
-nls_fit <- nls(
-  rate ~ Asym / (1 + exp(-(temperature_C - xmid) / scal)),
-  data = rate,
-  start = list(
-    Asym = max(rate$rate),
-    xmid = mean(rate$temperature_C),
-    scal = 2
-  )
-)
-
-newdat <- data.frame(
-  temperature_C = seq(0, 32, by = 0.1))
-newdat$pred <- predict(nls_fit, newdata = newdat)
+# rate = read_csv('src/functions/b_americanus_eastern_states_digitized.csv')
+# # Fit a logistic curve with nonlinear regression
+# # For a classic thermal performance curve that saturates:
+# nls_fit <- nls(
+#   rate ~ Asym / (1 + exp(-(temperature_C - xmid) / scal)),
+#   data = rate,
+#   start = list(
+#     Asym = max(rate$rate),
+#     xmid = mean(rate$temperature_C),
+#     scal = 2
+#   )
+# )
+# 
+# newdat <- data.frame(
+#   temperature_C = seq(0, 32, by = 0.1))
+# newdat$pred <- predict(nls_fit, newdata = newdat)
 
 ################### Universal performance curve ###################
 # https://www.pnas.org/doi/10.1073/pnas.2513099122
@@ -179,5 +179,5 @@ p.rate = ggplot() +
   xlab('Temperature (°C)') +
   theme_bw(base_size = 9); p.rate
 
-ggsave(plot = p.rate, 'figures/FigX_RateFunction.png', width = 3, height = 2.5, dpi = 500)
+ggsave(plot = p.rate, filename = 'figures/Fig1_rateplot.png', width = 3.25, height = 2.5, dpi = 500)
 

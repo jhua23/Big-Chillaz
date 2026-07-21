@@ -1,4 +1,4 @@
-source('src/SEM_Analysis.R')
+source('src/functions/SEM_Analysis.R')
 source('src/functions/facet_theme_nice.R')
 
 ########################### Load little chillaz mass data ###########################
@@ -168,7 +168,7 @@ plot_grid(
   label_size = 8
 )
 
-ggsave('figures/Fig3_littlechillaz.png', width = 5.5, height = 7, dpi = 500,
+ggsave('figures/Fig4_littlechillaz.png', width = 5.5, height = 7, dpi = 500,
        bg = 'white')
 
 ################ Statistics: effect of NaCl and NaCl x Temp variability ################

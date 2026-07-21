@@ -11,7 +11,7 @@
 # treatment, so there's no separation problem here.
 #
 # Requires ttd.clean and trt_rate already in the environment (source
-# src/2_TTD.R first, as with 2_mass.R/2_survival.R).
+# src/3_TTD.R first, as with 3_mass.R/3_survival.R).
 library(survival)
 library(coxme)
 library(coxphf)

@@ -5,7 +5,6 @@ library(lemon)
 library(khroma)
 
 source('src/functions/renameTreatments.R')
-source('src/functions/ratefunction.r')
 source('src/functions/facet_theme_nice.R')
 # All temperature data were previously manipulated using 0_Temperature scripts
 
@@ -36,18 +35,11 @@ temp_final <- temp.exp1 |>
   label_treatments() |> 
   ungroup()
 
-# Add hypothetical performance 
-performance <- predict(nls_fit, newdata = data.frame(temperature_C = temp_final$Temp))
-temp_final$performance = performance
-
 # ###### Calculate thermal exposure #########
 trt_rate = temp_final |> group_by(Temp_Trt, Trt_Label) %>%
   summarise(
     meantemp = mean(Temp),
     sdtemp = sd(Temp),
-    exposure = sum(performance * (5/60)),
-    mean_perf = mean(performance),
-    perf_sd = sd(performance, na.rm = TRUE),
     cv = sdtemp / meantemp)
 
 ann_df <- temp_final |>

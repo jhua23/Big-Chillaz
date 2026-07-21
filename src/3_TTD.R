@@ -4,8 +4,8 @@ library(khroma)
 source('src/1_tempplots.R')
 
 # Load data
-ttd.OG = read_csv('data/BigChillazOG_TTD.csv') |> mutate(study = 'OG')
-ttd.remix = read_csv('data/BigChillazRemix_TTD.csv')  |> mutate(study = 'Remix')
+ttd.OG = read_csv('Data/BigChillazOG_TTD.csv') |> mutate(study = 'OG')
+ttd.remix = read_csv('Data/BigChillazRemix_TTD.csv')  |> mutate(study = 'Remix')
 
 ttd.clean = ttd.OG |> bind_rows(ttd.remix) |> 
   left_join(trt_rate) |> 

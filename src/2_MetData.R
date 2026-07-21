@@ -3,9 +3,7 @@ library(lubridate)
 library(slider)
 source('src/functions/facet_theme_nice.R')
 
-# met <- read_csv("data/meteorology/ntl20_v13.csv") |> mutate(mean = (max_air_temp_adjusted + min_air_temp_adjusted)/2)
-
-met <- read_csv("data/meteorology/ntl20_v13.csv") |> 
+met <- read_csv("Data/meteorology/ntl20_v13.csv") |> 
   mutate(dailyrange = max_air_temp_adjusted - min_air_temp_adjusted) |> 
   select(sampledate, avg_air_temp_adjusted, dailyrange)
 met.2024 = read_csv('Data/meteorology/4346456.csv') |> 
