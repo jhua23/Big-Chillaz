@@ -103,7 +103,7 @@ p.mass = ggplot(ttd.clean |> filter(TTD_Trt == 'NaCl')) +
              size = 2, shape = 22, stroke = 0.2) +
   scale_fill_gradientn(colours = color("smoothrainbow")(20)[8:20], name = 'Mean\nTemp (°C)') +
   scale_color_gradientn(colours = color("smoothrainbow")(20)[8:20]) +
-  xlab('SD Temperature (°C)') + ylab('Mass (mg)') +
+  xlab('σ-Temp (°C)') + ylab('Mass (mg)') +
   facet_wrap(~TTD_Temp_Trt, ncol = 2,
              labeller = label_bquote(Temp == .(TTD_Temp_Trt) * degree * C)) +
   theme_bw(base_size = 9); p.mass

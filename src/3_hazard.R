@@ -208,7 +208,7 @@ p.hazard.sdtemp <- ggplot() +
   scale_y_log10() +
   scale_fill_gradientn(colours = color('smoothrainbow')(20)[8:20], name = 'Mean\nTemp (°C)') +
   ylab(paste0('Hazard Ratio (vs ', ref_trt,')')) +
-  xlab('SD Temperature (°C)') +
+  xlab('σ-Temp (°C)') +
   theme_bw(base_size = 9) +
   facet_wrap(~TTD_Temp_Trt, ncol = 2,
              labeller = label_bquote(Temp == .(TTD_Temp_Trt) * degree * C)); p.hazard.sdtemp
