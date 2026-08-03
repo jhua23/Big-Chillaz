@@ -90,8 +90,8 @@ y_max <- 1
 temps <- data.frame(temperature_C = seq(0, 32, by = 0.1))
 
 mu <- 15 
-sigma <-  4.45 # mean and SD
-sigma2 <-  6.81 # mean and SD
+sigma <-  4.5 # mean and SD
+sigma2 <-  6.5 # mean and SD
 
 # ---- Function of the mean temperature ----
 # Evaluate performance at mean temperature
@@ -152,7 +152,7 @@ p.rate = ggplot() +
   
   geom_vline(aes(xintercept = 30), linetype = 2, linewidth = 0.3) +
   geom_ribbon(data = temps2, aes(x = temperature_C, ymin = y_low, ymax = y_high), color = 'black', fill = "#586f8a", alpha = 0.5) +
-  geom_ribbon(data = temps1, aes(x = temperature_C, ymin = y_low, ymax = y_high), color = 'black', fill = "#81a2c9", alpha = 0.5) +
+  geom_ribbon(data = temps1, aes(x = temperature_C, ymin = y_low, ymax = y_high), color = 'black', fill = "#aae6df", alpha = 0.5) +
   
   geom_line(data = utpc_plot, aes(x = Temperature, y = Performance), color = "gold", linewidth = 1.2) + 
   geom_line(data = utpc_plot |> filter(Temperature >=30), 
@@ -163,15 +163,15 @@ p.rate = ggplot() +
   # Segments for rates 
   geom_segment(aes(x = mu, xend = mu, y = 0.05, yend = f_mean_temp), linetype = 2, color = 'red2') +
   geom_segment(aes(x = 0, xend = mu, y = E_f_T_2, yend = E_f_T_2), linetype = 2, color = "#586f8a") +
-  geom_segment(aes(x = 0, xend = mu, y = E_f_T_1, yend = E_f_T_1), linetype = 2, color = "#81a2c9") +
+  geom_segment(aes(x = 0, xend = mu, y = E_f_T_1, yend = E_f_T_1), linetype = 2, color = "#338a80") +
   # Points 
   geom_point(aes(x = mu, y = f_mean_temp), fill = "red2", size = 3, shape = 21) + 
-  geom_point(aes(x = mu, y = E_f_T_1), fill = "#81a2c9", size = 3, shape = 21) + 
+  geom_point(aes(x = mu, y = E_f_T_1), fill = "#aae6df", size = 3, shape = 21) + 
   geom_point(aes(x = mu, y = E_f_T_2), fill = "#586f8a", size = 3, shape = 21) + 
   
   annotate("text", x = 15, y = 0.05, label = "f(mean T)", vjust = 1.4, color = "red2", size = 3) + 
   # annotate("text", x = 3, y = f_mean_temp, label = "f(mean T)", vjust = 1.4, color = "red2") + 
-  annotate("text", x = 2, y = E_f_T_1, label = "E[f(T)]", vjust = 1.4, color = "#81a2c9", size = 3) + 
+  annotate("text", x = 2, y = E_f_T_1, label = "E[f(T)]", vjust = 1.4, color = "#338a80", size = 3) + 
   annotate("text", x = 2, y = E_f_T_2, label = "E[f(T)]", vjust = -0.8, color = "#586f8a", size = 3) + 
   
   scale_y_continuous(breaks = c(0,1)) +
