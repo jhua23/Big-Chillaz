@@ -34,17 +34,18 @@ destruction |>
 ################ Chlorophyll concentrations through time ################
 
 p.chl = ggplot(lc) +
-  geom_point(aes(x = day_since_start, y = Chl_ug.l, fill = Temp_variability_trt),
-             alpha = 0.5, size = 0.6, shape = 21, linewidth = 0.2) +
-  geom_smooth(aes(x = day_since_start, y = Chl_ug.l, col = Temp_variability_trt, 
-                  group = Temp_variability_trt), alpha = 0.1) +
   geom_smooth(aes(x = day_since_start, y = Chl_ug.l, col = Temp_variability_trt,
-                  group = Temp_variability_trt), se = FALSE) +
+                  group = Temp_variability_trt), alpha = 0.2, linetype = 1, linewidth = 0.4) +
+  geom_smooth(aes(x = day_since_start, y = Chl_ug.l, col = Temp_variability_trt,
+                  group = Temp_variability_trt), se = FALSE, linetype = 1, linewidth = 0.4) +
+  
+  geom_jitter(aes(x = day_since_start, y = Chl_ug.l, fill = Temp_variability_trt),
+             size = 0.8, shape = 21, stroke = 0.1) +
 
   scale_color_manual(values = c('grey',color_3H, color_3L), 'Treatment') +
   scale_fill_manual(values = c('grey',color_3H, color_3L), 'Treatment') +
   ylab('Chl-a (µg/L)') +
-  xlab('Days in microcosm') + xlim(0,45) +
+  xlab('Days in Microcosm') + xlim(0,45) +
   facet_wrap(~NaCl,
              labeller = label_bquote(NaCl == .(NaCl) ~ g~L^{-1})) +
   theme_bw(base_size = 9); p.chl
@@ -73,25 +74,24 @@ p.tadpole = tadpole.mortality |>
   geom_boxplot(aes(x = day_since_start,
                    y = 100*ending_density/8, fill = Temp_variability_trt, 
                    group = interaction(day_since_start, Temp_variability_trt)),
-               position = "identity", linewidth = 0.3) +
+               position = "identity", linewidth = 0.3, outlier.colour = 'white', alpha = 0.8) +
   geom_point(aes(x = day_since_start,
-                 y = 100*ending_density/8, fill = Temp_variability_trt), shape = 21) +
+                 y = 100*ending_density/8, fill = Temp_variability_trt), shape = 21, size = 0.8, stroke = 0.1) +
   scale_fill_manual(values = c(color_3H, color_3L), name = 'Treatment') +
   scale_color_manual(values = c(color_3H, color_3L), name = 'Treatment') +
-  ylab('Tadpoles alive (%)') +
-  xlab('Days in microcosm') + xlim(0,45) +
+  ylab('Tadpoles Alive (%)') +
+  xlab('Days in Microcosm') + xlim(0,45) +
   facet_wrap(~NaCl,
              labeller = label_bquote(NaCl == .(NaCl) ~ g~L^{-1})) +
-  theme_bw(base_size = 9)
+  theme_bw(base_size = 9); p.tadpole
 
 
 ################ Periphyton growth through time ################
 periphyton.mass = lc |> filter(!is.na(periphyton_mass_mg)) |> 
-  bind_rows(lc |>
-              # filter(Temp_variability_trt == "Background") |>
-              distinct(Bucket_location, Temp_variability_trt, NaCl) |>
-              mutate(day_since_start = 0,
-                     periphyton_mass_mg = 0)) |>
+  # bind_rows(lc |>
+  #             distinct(Bucket_location, Temp_variability_trt, NaCl) |>
+  #             mutate(day_since_start = 0,
+  #                    periphyton_mass_mg = 0)) |>
   arrange(Bucket_location, day_since_start) 
 
 periphyton.mass.median = periphyton.mass |> 
@@ -107,13 +107,13 @@ p.periphyton = periphyton.mass |>
   geom_boxplot(aes(x = day_since_start,
                    y = periphyton_mass_mg, fill = Temp_variability_trt, 
                    group = interaction(day_since_start, Temp_variability_trt)),
-                  position = "identity", linewidth = 0.3) +
+                  position = "identity", linewidth = 0.3, alpha = 0.8, outlier.colour = 'white') +
   geom_point(aes(x = day_since_start,
-                 y = periphyton_mass_mg, fill = Temp_variability_trt), shape = 21) +
+                 y = periphyton_mass_mg, fill = Temp_variability_trt), shape = 21, stroke = 0.1, size = 0.8) +
   scale_fill_manual(values = c('grey',color_3H, color_3L), name = 'Treatment') +
   scale_color_manual(values = c(color_3H, color_3L), name = 'Treatment', guide = "none") +
   ylab('Periphyton (mg)') +
-  xlab('Days in microcosm') + xlim(0,45) +
+  xlab('Days in Microcosm') + xlim(0,45) +
   facet_wrap(~NaCl,
              labeller = label_bquote(NaCl == .(NaCl) ~ g~L^{-1})) +
   theme_bw(base_size = 9); p.periphyton
@@ -129,18 +129,18 @@ mass.medians = mass.dat |>
 
 p.mass = ggplot(mass.dat) +
   geom_path(data = mass.medians, 
-            aes(x = day_since_start, y = mass_g,
+            aes(x = day_since_start, y = mass_g*1000,
                 col = Temp_variability_trt), linetype = 2) +
-  geom_boxplot(aes(x = day_since_start, y = mass_g, 
+  geom_boxplot(aes(x = day_since_start, y = mass_g*1000, 
                    fill = Temp_variability_trt,
                    group = interaction(day_since_start, Temp_variability_trt)),
-               linewidth = 0.3) +
-  geom_point(aes(x = day_since_start,
-                 y = mass_g, fill = Temp_variability_trt), shape = 21) +
+               linewidth = 0.3, alpha = 0.8, outlier.colour = 'white') +
+  geom_jitter(aes(x = day_since_start,
+                 y = mass_g*1000, fill = Temp_variability_trt), shape = 21, size = 0.8, stroke = 0.1) +
   scale_fill_manual(values = c(color_3H, color_3L)) +
   scale_color_manual(values = c(color_3H, color_3L)) +
-  ylab('Mass (g)') +
-  xlab('Days in microcosm') + xlim(0,45) +
+  ylab('Mass (mg)') +
+  xlab('Days in Microcosm') + xlim(0,45) +
   facet_wrap(~NaCl,
              labeller = label_bquote(NaCl == .(NaCl) ~ g~L^{-1})) +
   theme_bw(base_size = 9); p.mass

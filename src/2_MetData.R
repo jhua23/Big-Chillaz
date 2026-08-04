@@ -1,6 +1,7 @@
 library(tidyverse)
 library(lubridate)
 library(slider)
+library(cowplot)
 source('src/functions/facet_theme_nice.R')
 
 met <- read_csv("Data/meteorology/ntl20_v13.csv") |> 
@@ -98,7 +99,7 @@ p.met = ggplot(df_plot, aes(x = day, y = temp, group = label, color = label)) +
   scale_color_manual(values = c('red4','lightblue4')) +
   scale_fill_manual(values = c('red4','lightblue3'), guide = "none") +
   scale_x_continuous(breaks = 0:14, expand = c(0, 0)) +
-  labs(x = "2-week period",
+  labs(x = "Day",
     y = "Air Temp (°C)",
     color = "Window start") +
   theme_bw(base_size = 9) +
@@ -126,7 +127,7 @@ spring.met = met %>%
 p.spring.mean = ggplot(spring.met) + 
   geom_smooth(aes(x = year, y = meantemp), method = 'lm', col = 'black') +
   geom_point(aes(x = year, y = meantemp), shape = 21, fill = 'lightblue3') +
-  ylab('Mean March-April temperature (°C)') +
+  ylab('Mean March-April Temperature (°C)') +
   theme_bw(base_size = 9) +
   theme(axis.title.x = element_blank()) +
   facet_theme_nice 
@@ -144,7 +145,7 @@ p.dailySD = ggplot(dailySD) +
   annotate("segment", x = 120, xend = 65, y = 6, yend = 7,
     arrow = arrow(length = unit(0.25, "cm"))) +
   scale_x_date(date_labels = "%b", date_breaks = "1 month") +
-  ylab('Daily temperature SD (°C)') +
+  ylab('Daily Temperature SD (°C)') +
   theme_bw(base_size = 9) +
   theme(axis.title.x = element_blank()) +
   facet_theme_nice 
