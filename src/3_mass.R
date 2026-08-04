@@ -67,6 +67,8 @@ mass_slopes
 
 sig_mass <- mass_slopes |> filter(p.value < 0.05)
 
+broom.mixed::tidy(mass_mod_20ref, effects = "fixed") |> filter(term == "meantemp")
+
 # Population-level fitted line from mass_mod itself (fixed effects only,
 # no random-effect/Temp_Trt adjustment), evaluated across the observed
 # range of sdtemp in each significant facet with meantemp held at that
