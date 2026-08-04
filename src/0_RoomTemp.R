@@ -30,3 +30,6 @@ mean(logger.df$temp_C)
 logger.df |> group_by(logger) |> 
   summarise(mean = mean(temp_C), sd = sd(temp_C))
 
+logger.df |> #group_by(logger) |> 
+  summarise(mean = mean(temp_C), sd = sd(temp_C))
+

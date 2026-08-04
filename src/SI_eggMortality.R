@@ -1,10 +1,12 @@
 library(broom)
+library(tidyverse)
+source('src/functions/renameTreatments.R')
 usecols = c('#364B9A',"#4064A9","#CAE5E7", "#DE402E", "#C22029")
 
 ####################### Egg mortality #######################
 egg = read_csv('Data/Egg_survival.csv') |> 
   rename(Temp_Trt = Trt) |> 
-  left_join(trt_rate) |> 
+  left_join(trt_rate) |> # from 2_tempplots
   label_treatments()
 
 p.egg = ggplot(egg) +
