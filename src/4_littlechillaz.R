@@ -46,8 +46,10 @@ p.chl = ggplot(lc) +
   scale_fill_manual(values = c('grey',color_3H, color_3L), 'Treatment') +
   ylab('Chl-a (µg/L)') +
   xlab('Days in Microcosm') + xlim(0,45) +
+  # facet_wrap(~NaCl,
+  #            labeller = label_bquote(NaCl == .(NaCl) ~ g~L^{-1})) +
   facet_wrap(~NaCl,
-             labeller = label_bquote(NaCl == .(NaCl) ~ g~L^{-1})) +
+             labeller = label_bquote(Cl == .(NaCl * 0.607) ~ g~L^{-1})) +
   theme_bw(base_size = 9); p.chl
 
 ################ Tadpole mortality through time ################
@@ -81,8 +83,10 @@ p.tadpole = tadpole.mortality |>
   scale_color_manual(values = c(color_3H, color_3L), name = 'Treatment') +
   ylab('Tadpoles Alive (%)') +
   xlab('Days in Microcosm') + xlim(0,45) +
+  # facet_wrap(~NaCl,
+  #            labeller = label_bquote(NaCl == .(NaCl) ~ g~L^{-1})) +
   facet_wrap(~NaCl,
-             labeller = label_bquote(NaCl == .(NaCl) ~ g~L^{-1})) +
+             labeller = label_bquote(Cl == .(NaCl * 0.607) ~ g~L^{-1})) +
   theme_bw(base_size = 9); p.tadpole
 
 
@@ -114,8 +118,10 @@ p.periphyton = periphyton.mass |>
   scale_color_manual(values = c(color_3H, color_3L), name = 'Treatment', guide = "none") +
   ylab('Periphyton (mg)') +
   xlab('Days in Microcosm') + xlim(0,45) +
+  # facet_wrap(~NaCl,
+  #            labeller = label_bquote(NaCl == .(NaCl) ~ g~L^{-1})) +
   facet_wrap(~NaCl,
-             labeller = label_bquote(NaCl == .(NaCl) ~ g~L^{-1})) +
+             labeller = label_bquote(Cl == .(NaCl * 0.607) ~ g~L^{-1})) +
   theme_bw(base_size = 9); p.periphyton
 
 ################ Mass through time ################
@@ -141,8 +147,10 @@ p.mass = ggplot(mass.dat) +
   scale_color_manual(values = c(color_3H, color_3L)) +
   ylab('Mass (mg)') +
   xlab('Days in Microcosm') + xlim(0,45) +
+  # facet_wrap(~NaCl,
+  #            labeller = label_bquote(NaCl == .(NaCl) ~ g~L^{-1})) +
   facet_wrap(~NaCl,
-             labeller = label_bquote(NaCl == .(NaCl) ~ g~L^{-1})) +
+             labeller = label_bquote(Cl == .(NaCl * 0.607) ~ g~L^{-1})) +
   theme_bw(base_size = 9); p.mass
 
 ################ Join plots ################
