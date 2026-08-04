@@ -44,7 +44,8 @@ df_mass_bucket <- lc.mass %>%
     mean_mass = mean(mass_g, na.rm = TRUE),
     tadpoles_measured = n(),
     .groups = 'drop'
-  )
+  ) |> 
+  mutate(mean_mass_mg = mean_mass * 1000)
 
 # Merge Datasets
 # Left join to preserve all destructive sample rows. Buckets with 0 surviving
@@ -58,15 +59,15 @@ df_sem <- left_join(df_micro_clean, df_mass_bucket, by = "Bucket_location") %>%
 
 # Check mass relationship
 ggplot(df_sem) +
-  geom_point(aes(x = day_since_start, y = mean_mass, col = Temp_variability_trt)) +
+  geom_point(aes(x = day_since_start, y = mean_mass_mg, col = Temp_variability_trt)) +
   facet_wrap(~NaCl)
 
-summary(lm(mean_mass ~ day_since_start + Temp_variability_trt, data = df_sem))
+summary(lm(mean_mass_mg ~ day_since_start + Temp_variability_trt, data = df_sem))
 
 # 4. Formulate the SEM Model ----
 # We use lavaan syntax. The model represents the hypothesized cascade:
-# - High_var and NaCl affect tadpole mean_mass and ending_density.
-# - Tadpole size (mean_mass) and survival (ending_density) affect periphyton mass.
+# - High_var and NaCl affect tadpole mean_mass_mg and ending_density.
+# - Tadpole size (mean_mass_mg) and survival (ending_density) affect periphyton mass.
 # - Periphyton mass affects water-column Chlorophyll-a (Chl_ug.l).
 # - We include day_since_start as a control covariate for all endogenous variables 
 #   because destructive sampling occurred at three different time points.
@@ -75,18 +76,18 @@ summary(lm(mean_mass ~ day_since_start + Temp_variability_trt, data = df_sem))
 
 sem_model <- '
   # 1. Tadpole size and survival (effects of treatments & time)
-  mean_mass ~ a1*High_var + a2*NaCl + a3*day_since_start
+  mean_mass_mg ~ a1*High_var + a2*NaCl + a3*day_since_start
   ending_density ~ b1*High_var + b2*NaCl + b3*day_since_start
 
   # 2. Periphyton biomass (effects of grazing & treatments & time)
-  periphyton_mass_mg ~ c1*mean_mass + c2*ending_density + c3*NaCl + c4*day_since_start
+  periphyton_mass_mg ~ c1*mean_mass_mg + c2*ending_density + c3*NaCl + c4*day_since_start
 
   # 3. Phytoplankton / Chlorophyll-a (effects of grazing & treatments & time)
   Chl_ug.l ~ d1*periphyton_mass_mg + d2*NaCl + d3*day_since_start
 
   # 4. Covariance between mediator residuals
   # (accounting for shared unmeasured factors affecting survival and size)
-  mean_mass ~~ ending_density
+  mean_mass_mg ~~ ending_density
 
   # 5. Defined parameters for indirect mediation pathways
   # Indirect effect of High Variability on Periphyton via Tadpole Survival:
@@ -103,7 +104,7 @@ sem_model <- '
 cat("Fitting the SEM model in lavaan...\n")
 
 # Note: We use missing = "FIML" (Full Information Maximum Likelihood)
-# to handle the missing mean_mass values for buckets where ending_density was 0.
+# to handle the missing mean_mass_mg values for buckets where ending_density was 0.
 # This prevents dropping these dead buckets, which contain crucial survival information.
 fit <- sem(sem_model, data = df_sem, missing = "FIML")
 
@@ -143,9 +144,9 @@ report_path <- function(lhs_var, rhs_var) {
 
 cat(
   "1. Hypothesis check: Do High Variability tadpoles grow bigger?\n",
-  report_path("mean_mass", "High_var"),
-  report_path("mean_mass", "NaCl"),
-  report_path("mean_mass", "day_since_start"),
+  report_path("mean_mass_mg", "High_var"),
+  report_path("mean_mass_mg", "NaCl"),
+  report_path("mean_mass_mg", "day_since_start"),
   "\n",
 
   "2. Hypothesis check: Do High Variability tadpoles survive better?\n",
@@ -155,7 +156,7 @@ cat(
   "\n",
 
   "3. Hypothesis check: Do larger/more tadpoles reduce periphyton biomass?\n",
-  report_path("periphyton_mass_mg", "mean_mass"),
+  report_path("periphyton_mass_mg", "mean_mass_mg"),
   report_path("periphyton_mass_mg", "ending_density"),
   report_path("periphyton_mass_mg", "NaCl"),
   report_path("periphyton_mass_mg", "day_since_start"),

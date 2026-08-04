@@ -9,7 +9,7 @@ gg_sem <- function(fit, digits = 2) {
   layout_df <- tibble::tibble(
     node = c(
       "High_var", "NaCl", "day_since_start",
-      "mean_mass", "ending_density",
+      "mean_mass_mg", "ending_density",
       "periphyton_mass_mg", "Chl_ug.l"
     ),
     node_label = c(

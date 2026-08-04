@@ -202,7 +202,7 @@ broom::tidy(survival_mod, exponentiate = TRUE, conf.int = TRUE)
 # mass_mod in 2_mass.R). day_since_start controls for buckets being
 # destructively sampled at different timepoints.
 mass_mod_lc <- lmerTest::lmer(
-  mass_g ~ Temp_variability_trt * factor(NaCl) + day_since_start + (1 | Bucket_location),
+  mass_g*1000 ~ Temp_variability_trt * factor(NaCl) + day_since_start + (1 | Bucket_location),
   data = mass.dat
 )
 broom.mixed::tidy(mass_mod_lc, effects = 'fixed')
@@ -231,6 +231,12 @@ periphyton_mod <- lm(
   data = lc |> filter(Temp_variability_trt %in% c('High','Low'), !is.na(periphyton_mass_mg))
 )
 broom::tidy(periphyton_mod)
+
+periphyton_mod <- lm(
+  periphyton_mass_mg ~ Temp_variability_trt * factor(NaCl) + day_since_start,
+  data = lc |> filter(!is.na(periphyton_mass_mg))
+)
+broom::tidy(periphyton_mod)[-1,]
 
 # Chlorophyll-a: repeated water-column measurements per bucket over time
 # (median 6 samples/bucket, up to 7) -- a random intercept for

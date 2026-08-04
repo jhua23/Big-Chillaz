@@ -7,9 +7,9 @@ source('src/3_mass.R') # get p.tiles
 source('src/functions/facet_theme_nice.R')
 
 plot_grid(
-  p.ttd + facet_theme_nice + theme(axis.title.x = element_blank(), legend.position = 'none'),
-  p.hazard.sdtemp + facet_theme_nice + theme(axis.title.x = element_blank(), legend.key.width = unit(0.3,'cm')),
-  p.mass + facet_theme_nice + theme(legend.position = 'none'),
+  p.mass + facet_theme_nice + theme(axis.title.x = element_blank(), legend.position = 'none'),
+  p.ttd + facet_theme_nice + theme(axis.title.x = element_blank(), legend.key.width = unit(0.3,'cm')),
+  p.hazard.sdtemp + facet_theme_nice + theme(legend.position = 'none'),
   ncol = 1,
   labels = c("(a)","(b)", "(c)"),
   label_size = 8,
