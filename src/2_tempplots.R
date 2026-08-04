@@ -61,7 +61,7 @@ ggplot(temp_final) +
     hjust = 1, vjust = 0, size = 2) +
   facet_wrap(~Trt_Label, nrow = 5) +
   ylab('Temperature (°C)') +
-  xlab('Days in Microcosm') +
+  xlab('Day in Phase 1') +
   theme_bw(base_size = 9) +
   facet_theme_nice +
   theme(legend.position = 'none')
@@ -90,13 +90,20 @@ p.tiles = ggplot(temp_day) +
                        breaks = 5:25,
                        labels = function(x) ifelse(x %% 5 == 0, x, "")) +
   scale_y_discrete(limits = rev) +
-  scale_x_continuous(limits = c(0,16.8), expand = c(0,0)) +
-  ylab('Temperature Treatment') +
-  xlab('Days in Microcosm') +
+  scale_x_continuous(expand = c(0,0)) +
+  ylab('Embryonic Temperature Treatment') +
+  xlab('Day in Phase 1') +
+  # geom_text(data = distinct(temp_day, Trt_Label, meantemp, sdtemp),
+  #           aes(x = 16.6, y = Trt_Label, label = paste0(round(meantemp, 1),'(',round(sdtemp, 1),')')), hjust = 1, size = 2)  +
   geom_text(data = distinct(temp_day, Trt_Label, meantemp, sdtemp),
-            aes(x = 16.6, y = Trt_Label, label = paste0(round(meantemp, 1),'(',round(sdtemp, 1),')')), hjust = 1, size = 2)  +
+    aes(x = 17.1, y = Trt_Label, label = sprintf("%.1f (%.1f)", meantemp, sdtemp)),
+    hjust = 0,size = 2) +
+  coord_cartesian(xlim = c(0, 16.8), clip = "off") +
   theme_bw(base_size = 9) +
   theme(axis.text.y = element_text(hjust = 0),
+        plot.margin = margin(5.5, 30, 0, 5.5),
+        legend.margin = margin(t = -2),
+        # legend.box.margin = margin(t = -2),
         legend.position = 'bottom',
         legend.key.height = unit(0.2,'cm'),
         legend.title = element_text(size = 7),

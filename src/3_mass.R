@@ -98,11 +98,12 @@ p.mass = ggplot(ttd.clean |> filter(TTD_Trt == 'NaCl')) +
   geom_line(data = mass_pred, aes(x = sdtemp, y = Mass_mg),
             color = 'black', linetype = 2, linewidth = 0.3) +
   # Points
-  geom_jitter(aes(x = sdtemp, y = Mass_mg, fill = meantemp), width = 0.05, # all points
-              size = 0.8, shape = 21, alpha = 0.7, stroke = 0.2) +
   geom_segment(data = ttd.mass.medians, aes(x = sdtemp, xend = sdtemp, y = Mass_0.25, yend = Mass_0.75), color = 'black') + # 25th to 75th percentile
   geom_point(data = ttd.mass.medians, aes(x = sdtemp, y = Mass_mg, fill = meantemp), # median
-             size = 2, shape = 22, stroke = 0.2) +
+             size = 2, shape = 22, stroke = 0.2, alpha = 0.6) +
+  geom_jitter(aes(x = sdtemp, y = Mass_mg, fill = meantemp), width = 0.05, # all points
+              size = 0.8, shape = 21, alpha = 0.7, stroke = 0.2) +
+ 
   scale_fill_gradientn(colours = color("smoothrainbow")(20)[8:20], name = 'Mean\nTemp (°C)') +
   scale_color_gradientn(colours = color("smoothrainbow")(20)[8:20]) +
   xlab('σ-Temp (°C)') + ylab('Mass (mg)') +

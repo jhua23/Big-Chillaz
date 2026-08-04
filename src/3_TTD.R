@@ -90,11 +90,12 @@ p.ttd = ggplot(ttd.clean |> filter(TTD_Trt == 'NaCl')) +
               fill = 'grey60', alpha = 0.3) +
   geom_line(data = ttd_pred, aes(x = sdtemp, y = TTD_Hr),
             color = 'black', linetype = 2, linewidth = 0.3) +
-  geom_jitter(aes(x = sdtemp, y = TTD_Hr, fill = meantemp), width = 0.05, # all points 
-              size = 0.8, shape = 21, alpha = 0.7, stroke = 0.2) +
   geom_segment(data = ttd.medians, aes(x = sdtemp, xend = sdtemp, y = TTD_0.25, yend = TTD_0.75), color = 'black') + # 25th to 75th percentile
   geom_point(data = ttd.medians, aes(x = sdtemp, y = TTD_Hr, fill = meantemp), # median 
-              size = 2, shape = 22, stroke = 0.2) +
+             size = 2, shape = 22, stroke = 0.2, alpha = 0.6) +
+  geom_jitter(aes(x = sdtemp, y = TTD_Hr, fill = meantemp), width = 0.05, # all points 
+              size = 0.8, shape = 21, alpha = 0.7, stroke = 0.2) +
+  
   facet_wrap(~TTD_Temp_Trt, nrow = 1,
              labeller = label_bquote(Temp == .(TTD_Temp_Trt) * degree * C)) +
   scale_fill_gradientn(colours = color("smoothrainbow")(20)[8:20]) +
