@@ -2,7 +2,7 @@
 
 Jessica Hua, Zachary Gajewski, Mary Campbell, and Hilary A. Dugan
 
-This repository contains the data and analysis code supporting the manuscript above. It covers three linked experiments examining how variability (not just the mean) of spring embryonic temperature affects chorus frog (*Pseudacris* spp.) tadpole performance, salt tolerance, and — in a mesocosm setting — cascading effects on periphyton and phytoplankton.
+This repository contains the data and analysis code supporting the manuscript above. It covers three linked experiments examining how variability (not just the mean) of spring embryonic temperature affects chorus frog (*Pseudacris* spp.) tadpole performance, salt tolerance, and, in a mesocosm setting, cascading effects on periphyton and phytoplankton.
 
 ## Experiments
 
