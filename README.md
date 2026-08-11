@@ -2,15 +2,15 @@
 
 Jessica Hua, Zachary Gajewski, Mary Campbell, and Hilary A. Dugan
 
-This repository contains the data and analysis code supporting the manuscript above. It covers three linked experiments examining how variability (not just the mean) of spring embryonic temperature affects chorus frog (*Pseudacris* spp.) tadpole performance, salt tolerance, and, in a mesocosm setting, cascading effects on periphyton and phytoplankton.
+This repository contains the data and analysis code supporting the manuscript above. It covers three linked experiments examining how variability (not just the mean) of spring embryonic temperature affects Chorus Frog (*Pseudacris maculata*) tadpole mass, survival, salt tolerance, and, in a microcosm setting, cascading effects on periphyton and phytoplankton.
 
 ## Experiments
 
 | Experiment | Question | Design |
 |---|---|---|
-| **E1** | Do acute (72 h) and chronic (21 d) legacy effects of embryonic cold-temperature variability affect tadpole fitness? | 6 temperature regimes (A–F) spanning a range of SDs at a similar mean; embryos reared to Gosner 25, then split into a NaCl time-to-death (TTD) assay and a 21-day sublethal salt-flush assay |
-| **E2** | Does the *timing* of exposure to a temperature pulse during embryogenesis matter, in addition to its magnitude? | 10 temperature regimes crossing 5 pulse temperatures (5, 8, 12, 18, 24°C) with early vs. late timing, plus a handling-effect control (X12); same NaCl TTD assay as OG |
-| **E3** | Do effects of embryonic temperature variability on tadpole survival cascade to periphyton and phytoplankton via grazing pressure? | High vs. low variability rearing (same mean temperature), tadpoles then held in outdoor microcosms ± sublethal NaCl for 30 days with periodic and destructive sampling |
+| **E1** | Is there a legacy effect of embryonic cold-temperature variability on tadpole mass, survival, and tolerance to salt? | 6 temperature regimes (A–F) spanning a range of SDs at a similar mean; embryos reared to Gosner 25, then split into a NaCl time-to-death (TTD) assay|
+| **E2** | Is there a legacy effects of embryonic cold-temperature variability on tadpole mass, survival, and tolerance to salt? | 11 temperature regimes with 10 temperature regimes using five environmentally-relevant spring temperatures (5, 8, 12, 18, 24°C), plus a handling-effect control (C12); then split into a NaCl TTD assay at Gosner 25- same protocol as E1 |
+| **E3** | Do effects of embryonic temperature variability on tadpole survival cascade to periphyton and phytoplankton via grazing pressure? | High vs. low variability rearing (same mean temperature), tadpoles then held in microcosms ± sublethal NaCl for 42 days with periodic and destructive sampling |
 
 Full experimental methods are described in the manuscript.
 
