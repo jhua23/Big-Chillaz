@@ -98,8 +98,8 @@ p.ttd = ggplot(ttd.clean |> filter(TTD_Trt == 'NaCl')) +
   
   facet_wrap(~TTD_Temp_Trt, nrow = 1,
              labeller = label_bquote(Temp == .(TTD_Temp_Trt) * degree * C)) +
-  scale_fill_gradientn(colours = color("smoothrainbow")(20)[8:20]) +
-  scale_color_gradientn(colours = color("smoothrainbow")(20)[8:20]) +
+  scale_fill_gradientn(colours = color("smoothrainbow")(20)[8:20], name = 'Mean\nTemp (°C)') +
+  scale_color_gradientn(colours = color("smoothrainbow")(20)[8:20], name = 'Mean\nTemp (°C)') +
   ylab('TTD (hours)') + xlab('σ-Temp (°C)') +
   theme_bw(base_size = 9); p.ttd
 

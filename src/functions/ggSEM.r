@@ -76,7 +76,7 @@ gg_sem <- function(fit, digits = 2) {
     scale_color_gradient2(
       low = "#3D8BBF",   # blue (negative)
       mid = "grey85",
-      high = "#C13639",  # red (positive)
+      high = "#a13e0d",  # red (positive)
       midpoint = 0
     ) +
     

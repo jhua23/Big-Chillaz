@@ -7,9 +7,11 @@ lc.mass = read_csv('Data/lilchillaz_mass_take downs.csv') |>
   mutate(Bucket_location = as.numeric(Bucket_location)) |> 
   mutate(mass_g = if_else(mass_g > 0.25, mass_g/10, mass_g))
 
-color_3H = '#C13639'
-color_3L = '#B3D5E7'
+color_3H = "#521A13"
+color_3L =  "#e0695a" 
 
+color_3L = "#ebd323"
+color_3H =  "#d99518"
 ########################### Load little chillaz data ###########################
 lc = read_csv('Data/LilChillaz_Microcosms_Water_quality_Phyto_Periphyton_Tadpole.csv') |>
   mutate(periphyton_mass_mg = if_else(Temp_variability_trt == 'Background',
