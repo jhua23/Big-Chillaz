@@ -39,7 +39,8 @@ Scripts in `src/` are numbered in run order and are **not** self-contained — m
 | 3 | `3_TTD.R` | Load and clean TTD (time-to-death) data; mixed-effects model of TTD vs. temperature variability |
 | 3 | `3_hazard.R` | Cox proportional-hazards models of salt-challenge mortality vs. temperature variability |
 | 3 | `3_mass.R` | Mixed-effects model of tadpole mass at the salt challenge vs. temperature variability |
-| 4 | `4_littlechillaz.R` | Lil Chillaz microcosm analysis: tadpole survival, mass, periphyton, and chlorophyll-a over time; statistical models of NaCl and NaCl × temperature-variability effects; sources `src/functions/SEM_Analysis.R` for the structural equation model |
+| 4 | `4_littlechillaz.R` | Microcosm analysis: tadpole survival, mass, periphyton, and chlorophyll-a over time; statistical models of NaCl and NaCl × temperature-variability effects (Figure 4) |
+| 5 | `5_SEM.R` | Structural equation model of the trophic cascade; sources `src/functions/SEM_Analysis.R` and saves the path diagram (Figure 5) |
 | SI | `SI_eggMortality.R` | Egg mortality and control-tadpole mass (supplementary) |
 | SI | `SI_saltflush.R` | 21-day sublethal salt-flush assay: feeding, mortality, mass, and developmental stage (supplementary) |
 | — | `Figure2_join.R`, `Figure3_join.R` | Assemble final multi-panel manuscript figures from the outputs above |
