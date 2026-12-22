@@ -1,4 +1,5 @@
-source('src/functions/SEM_Analysis.R')
+library(tidyverse)
+library(cowplot)
 source('src/functions/facet_theme_nice.R')
 
 ########################### Load little chillaz mass data ###########################
@@ -11,7 +12,12 @@ color_3H = "#521A13"
 color_3L =  "#e0695a" 
 
 color_3L = "#ebd323"
-color_3H =  "#d99518"
+color_3H =  "#b0760b"
+
+# Grayscale / colour-blind accessibility: treatments are also distinguished
+# by point shape and line type, not colour alone.
+trt_shapes = c(Background = 22, High = 21, Low = 24)
+trt_linetypes = c(Background = "dotted", High = "solid", Low = "dashed")
 ########################### Load little chillaz data ###########################
 lc = read_csv('Data/LilChillaz_Microcosms_Water_quality_Phyto_Periphyton_Tadpole.csv') |>
   mutate(periphyton_mass_mg = if_else(Temp_variability_trt == 'Background',
@@ -37,13 +43,18 @@ destruction |>
 
 p.chl = ggplot(lc) +
   geom_smooth(aes(x = day_since_start, y = Chl_ug.l, col = Temp_variability_trt,
-                  group = Temp_variability_trt), alpha = 0.2, linetype = 1, linewidth = 0.4) +
+                  group = Temp_variability_trt, linetype = Temp_variability_trt),
+              alpha = 0.2, linewidth = 0.4) +
   geom_smooth(aes(x = day_since_start, y = Chl_ug.l, col = Temp_variability_trt,
-                  group = Temp_variability_trt), se = FALSE, linetype = 1, linewidth = 0.4) +
+                  group = Temp_variability_trt, linetype = Temp_variability_trt),
+              se = FALSE, linewidth = 0.4) +
   
-  geom_jitter(aes(x = day_since_start, y = Chl_ug.l, fill = Temp_variability_trt),
-             size = 0.8, shape = 21, stroke = 0.1) +
+  geom_jitter(aes(x = day_since_start, y = Chl_ug.l, fill = Temp_variability_trt,
+                  shape = Temp_variability_trt),
+             size = 0.8, stroke = 0.1) +
 
+  scale_shape_manual(values = trt_shapes, name = 'Treatment') +
+  scale_linetype_manual(values = trt_linetypes, name = 'Treatment') +
   scale_color_manual(values = c('grey',color_3H, color_3L), 'Treatment') +
   scale_fill_manual(values = c('grey',color_3H, color_3L), 'Treatment') +
   ylab('Chl-a (µg/L)') +
@@ -73,14 +84,17 @@ p.tadpole = tadpole.mortality |>
   ggplot() +
   geom_path(data = tadpole.mortality.median, 
             aes(x = day_since_start, y = 100*ending_density/8,
-                col = Temp_variability_trt), linetype = 2) +
+                col = Temp_variability_trt, linetype = Temp_variability_trt)) +
   # geom_path(aes(x = day_since_start, y = ending_density, col = as.factor(NaCl), group = Bucket_location)) +
   geom_boxplot(aes(x = day_since_start,
                    y = 100*ending_density/8, fill = Temp_variability_trt, 
                    group = interaction(day_since_start, Temp_variability_trt)),
                position = "identity", linewidth = 0.3, outlier.colour = 'white', alpha = 0.8) +
   geom_point(aes(x = day_since_start,
-                 y = 100*ending_density/8, fill = Temp_variability_trt), shape = 21, size = 0.8, stroke = 0.1) +
+                 y = 100*ending_density/8, fill = Temp_variability_trt,
+                 shape = Temp_variability_trt), size = 0.8, stroke = 0.1) +
+  scale_shape_manual(values = trt_shapes, name = 'Treatment') +
+  scale_linetype_manual(values = trt_linetypes, name = 'Treatment') +
   scale_fill_manual(values = c(color_3H, color_3L), name = 'Treatment') +
   scale_color_manual(values = c(color_3H, color_3L), name = 'Treatment') +
   ylab('Tadpoles Alive (%)') +
@@ -109,13 +123,16 @@ p.periphyton = periphyton.mass |>
   ggplot() +
   geom_path(data = periphyton.mass.median, 
             aes(x = day_since_start, y = periphyton_mass_mg,
-                col = Temp_variability_trt), linetype = 2) +
+                col = Temp_variability_trt, linetype = Temp_variability_trt)) +
   geom_boxplot(aes(x = day_since_start,
                    y = periphyton_mass_mg, fill = Temp_variability_trt, 
                    group = interaction(day_since_start, Temp_variability_trt)),
                   position = "identity", linewidth = 0.3, alpha = 0.8, outlier.colour = 'white') +
   geom_point(aes(x = day_since_start,
-                 y = periphyton_mass_mg, fill = Temp_variability_trt), shape = 21, stroke = 0.1, size = 0.8) +
+                 y = periphyton_mass_mg, fill = Temp_variability_trt,
+                 shape = Temp_variability_trt), stroke = 0.1, size = 0.8) +
+  scale_shape_manual(values = trt_shapes, name = 'Treatment') +
+  scale_linetype_manual(values = trt_linetypes, name = 'Treatment', guide = "none") +
   scale_fill_manual(values = c('grey',color_3H, color_3L), name = 'Treatment') +
   scale_color_manual(values = c(color_3H, color_3L), name = 'Treatment', guide = "none") +
   ylab('Periphyton (mg)') +
@@ -138,13 +155,16 @@ mass.medians = mass.dat |>
 p.mass = ggplot(mass.dat) +
   geom_path(data = mass.medians, 
             aes(x = day_since_start, y = mass_g*1000,
-                col = Temp_variability_trt), linetype = 2) +
+                col = Temp_variability_trt, linetype = Temp_variability_trt)) +
   geom_boxplot(aes(x = day_since_start, y = mass_g*1000, 
                    fill = Temp_variability_trt,
                    group = interaction(day_since_start, Temp_variability_trt)),
                linewidth = 0.3, alpha = 0.8, outlier.colour = 'white') +
   geom_jitter(aes(x = day_since_start,
-                 y = mass_g*1000, fill = Temp_variability_trt), shape = 21, size = 0.8, stroke = 0.1) +
+                 y = mass_g*1000, fill = Temp_variability_trt,
+                 shape = Temp_variability_trt), size = 0.8, stroke = 0.1) +
+  scale_shape_manual(values = trt_shapes) +
+  scale_linetype_manual(values = trt_linetypes) +
   scale_fill_manual(values = c(color_3H, color_3L)) +
   scale_color_manual(values = c(color_3H, color_3L)) +
   ylab('Mass (mg)') +
@@ -156,7 +176,7 @@ p.mass = ggplot(mass.dat) +
   theme_bw(base_size = 9); p.mass
 
 ################ Join plots ################
-top = plot_grid(
+plot_grid(
   p.tadpole + facet_theme_nice + theme(axis.title.x = element_blank(), legend.position = 'none'),
   p.mass + facet_theme_nice + theme(axis.title.x = element_blank(), legend.position = 'none'),
   
@@ -169,16 +189,13 @@ top = plot_grid(
   align = 'v'
 )
 
-plot_grid(
-  top,
-  p.sem + theme(plot.margin = margin(t = -5, r = 5, b = -5, l = -5)),
-  ncol = 1,
-  labels = c("", "(e)"),
-  rel_heights = c(4,1.2),
-  label_size = 8
-)
+# Check color blind and grayscale 
+library(khroma)
+cols <- c(background = 'grey',   # SEM paths
+          High = "#b0760b", Low = "#ebd323")  # Fig 4 treatments
+plot_scheme_colourblind(cols)
 
-ggsave('figures/Fig4_littlechillaz.png', width = 5.5, height = 7, dpi = 500,
+ggsave('figures/Fig4_littlechillaz.png', width = 5.5, height = 5.5, dpi = 500,
        bg = 'white')
 
 ################ Statistics: effect of NaCl and NaCl x Temp variability ################
